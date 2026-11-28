@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Docente | Analítica Académica</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    [role="tab"] {
+      position: relative;
+    }
+
+    [role="tab"][aria-selected="true"] {
+      color: #0b57d0;
+    }
+
+    [role="tab"][aria-selected="true"]::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0;
+      border-block-end: 3px solid #0b57d0;
+    }
+
+    [role="tab"]:focus-visible,
+    input:focus-visible,
+    select:focus-visible {
+      outline: 3px solid #0b57d0;
+      outline-offset: 2px;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen antialiased">
+  <header class="bg-white border-b border-slate-200">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-wider text-blue-700">
+          Sistema de Analítica Educativa
+        </p>
+        <h1 class="text-2xl font-bold text-slate-900">
+          Dashboard de Seguimiento Docente
+        </h1>
+      </div>
+      <div class="flex flex-wrap gap-2 text-sm">
+        <span class="inline-flex items-center px-3 py-1 rounded-full bg-slate-100 text-slate-700 font-medium">
+          Dataset: xAPI-Edu-Data_enriched.csv
+        </span>
+        <span class="inline-flex items-center px-3 py-1 rounded-full bg-blue-50 text-blue-800 font-medium">
+          480 alumnos
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6">
+    <!-- Barra de pestañas -->
+    <div class="bg-white rounded-xl border border-slate-200 shadow-sm">
+      <div
+        role="tablist"
+        aria-label="Vistas de analítica académica"
+        class="flex overflow-x-auto border-b border-slate-200 px-2 sm:px-4"
+      >
+        <button
+          type="button"
+          role="tab"
+          id="tab-riesgo"
+          aria-selected="true"
+          tabindex="0"
+          class="flex-none whitespace-nowrap px-4 py-3.5 text-sm font-semibold text-slate-600 hover:text-slate-900 transition-colors"
+        >
+          Alumnos en Riesgo (&lt; 25%)
+        </button>
+        <button
+          type="button"
+          role="tab"
+          id="tab-temas"
+          aria-selected="false"
+          tabindex="-1"
+          class="flex-none whitespace-nowrap px-4 py-3.5 text-sm font-semibold text-slate-600 hover:text-slate-900 transition-colors"
+        >
+          Asignaturas Críticas a Repasar
+        </button>
+        <button
+          type="button"
+          role="tab"
+          id="tab-validacion"
+          aria-selected="false"
+          tabindex="-1"
+          class="flex-none whitespace-nowrap px-4 py-3.5 text-sm font-semibold text-slate-600 hover:text-slate-900 transition-colors"
+        >
+          Validación del Índice
+        </button>
+      </div>
+
+      <!-- Pestaña 1: Alumnos con participación en riesgo (< 25%) -->
+      <section
+        role="tabpanel"
+        id="panel-riesgo"
+        aria-labelledby="tab-riesgo"
+        class="p-4 sm:p-6"
+      >
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+          <div class="rounded-lg border border-red-200 bg-red-50 p-4">
+            <p class="text-xs font-semibold uppercase text-red-700">Alumnos en riesgo</p>
+            <p id="kpi-riesgo-total" class="text-2xl font-bold text-red-900 mt-1">114</p>
+            <p class="text-xs text-red-700 mt-1">Índice de participación &lt; 25%</p>
+          </div>
+          <div class="rounded-lg border border-amber-200 bg-amber-50 p-4">
+            <p class="text-xs font-semibold uppercase text-amber-800">Tasa de alerta</p>
+            <p id="kpi-riesgo-pct" class="text-2xl font-bold text-amber-900 mt-1">23.8%</p>
+            <p class="text-xs text-amber-800 mt-1">Sobre 480 registros totales</p>
+          </div>
+          <div class="rounded-lg border border-slate-200 bg-slate-50 p-4">
+            <p class="text-xs font-semibold uppercase text-slate-600">Asignatura más afectada</p>
+            <p class="text-2xl font-bold text-slate-900 mt-1">IT</p>
+            <p class="text-xs text-slate-600 mt-1">Menor promedio de participación (31.86)</p>
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">Listado de Alumnos en Riesgo</h2>
+            <p id="riesgo-fuente-info" class="text-xs text-slate-500">
+              Mostrando muestra inicial (12 registros). Si sirves la carpeta por HTTP se cargan los 114 automáticamente.
+            </p>
+          </div>
+          <div class="flex gap-2">
+            <label for="filtro-riesgo" class="sr-only">Buscar por ID o asignatura</label>
+            <input
+              id="filtro-riesgo"
+              type="search"
+              placeholder="Buscar ID o asignatura..."
+              class="px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white min-h-[40px]"
+            >
+          </div>
+        </div>
+
+        <div class="overflow-x-auto rounded-lg border border-slate-200">
+          <table class="min-w-full divide-y divide-slate-200 text-sm">
+            <thead class="bg-slate-50 text-left text-xs font-semibold uppercase text-slate-600">
+              <tr>
+                <th scope="col" class="px-4 py-3">Alumno ID</th>
+                <th scope="col" class="px-4 py-3">Grado</th>
+                <th scope="col" class="px-4 py-3">Asignatura</th>
+                <th scope="col" class="px-4 py-3">Índice Participación</th>
+                <th scope="col" class="px-4 py-3">Recursos</th>
+                <th scope="col" class="px-4 py-3">Faltas &gt; 7</th>
+                <th scope="col" class="px-4 py-3">Nota</th>
+              </tr>
+            </thead>
+            <tbody id="tabla-riesgo-body" class="divide-y divide-slate-200 bg-white"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Pestaña 2: Ranking de asignaturas críticas a repasar -->
+      <section
+        role="tabpanel"
+        id="panel-temas"
+        aria-labelledby="tab-temas"
+        hidden
+        class="p-4 sm:p-6"
+      >
+        <div class="mb-5">
+          <h2 class="text-lg font-bold text-slate-900">
+            Ranking de Asignaturas Críticas a Repasar
+          </h2>
+          <p class="text-sm text-slate-600">
+            Ordenadas de menor a mayor según la nota promedio (<code class="text-xs bg-slate-100 px-1.5 py-0.5 rounded">L=1, M=2, H=3</code>) y el índice de participación.
+          </p>
+        </div>
+
+        <div class="overflow-x-auto rounded-lg border border-slate-200">
+          <table class="min-w-full divide-y divide-slate-200 text-sm">
+            <thead class="bg-slate-50 text-left text-xs font-semibold uppercase text-slate-600">
+              <tr>
+                <th scope="col" class="px-4 py-3">#</th>
+                <th scope="col" class="px-4 py-3">Asignatura (Topic)</th>
+                <th scope="col" class="px-4 py-3">Nota Promedio</th>
+                <th scope="col" class="px-4 py-3">Participación Promedio</th>
+                <th scope="col" class="px-4 py-3">Alumnos</th>
+                <th scope="col" class="px-4 py-3">Prioridad</th>
+              </tr>
+            </thead>
+            <tbody id="tabla-temas-body" class="divide-y divide-slate-200 bg-white"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Pestaña 3: Vista de validación con métricas clave y grafico_validacion.png -->
+      <section
+        role="tabpanel"
+        id="panel-validacion"
+        aria-labelledby="tab-validacion"
+        hidden
+        class="p-4 sm:p-6"
+      >
+        <div class="mb-6">
+          <h2 class="text-lg font-bold text-slate-900">
+            Validación Estadística del Índice de Participación
+          </h2>
+          <p class="text-sm text-slate-600">
+            Comparación del <code class="text-xs bg-slate-100 px-1.5 py-0.5 rounded">indice_participacion</code> frente al rendimiento académico real (<code class="text-xs bg-slate-100 px-1.5 py-0.5 rounded">Class</code>).
+          </p>
+        </div>
+
+        <!-- Métricas clave -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+          <div class="rounded-lg border border-red-200 bg-red-50 p-4">
+            <p class="text-xs font-semibold uppercase text-red-700">Grupo Bajo (L · n=127)</p>
+            <p class="text-2xl font-bold text-red-900 mt-1">20.41</p>
+            <p class="text-xs text-red-800 mt-1">Mediana: 18.75 · Rango: 1.0 – 63.5</p>
+          </div>
+          <div class="rounded-lg border border-amber-200 bg-amber-50 p-4">
+            <p class="text-xs font-semibold uppercase text-amber-800">Grupo Medio (M · n=211)</p>
+            <p class="text-2xl font-bold text-amber-900 mt-1">48.58</p>
+            <p class="text-xs text-amber-800 mt-1">Mediana: 47.50 · Rango: 4.5 – 89.5</p>
+          </div>
+          <div class="rounded-lg border border-emerald-200 bg-emerald-50 p-4">
+            <p class="text-xs font-semibold uppercase text-emerald-800">Grupo Alto (H · n=142)</p>
+            <p class="text-2xl font-bold text-emerald-900 mt-1">64.02</p>
+            <p class="text-xs text-emerald-800 mt-1">Mediana: 64.50 · Rango: 18.5 – 92.0</p>
+          </div>
+          <div class="rounded-lg border border-blue-200 bg-blue-50 p-4">
+            <p class="text-xs font-semibold uppercase text-blue-800">Separación ANOVA</p>
+            <p class="text-2xl font-bold text-blue-900 mt-1">F = 242.36</p>
+            <p class="text-xs text-blue-800 mt-1">Eta² = 0.504 · Orden L &lt; M &lt; H: Sí</p>
+          </div>
+        </div>
+
+        <div class="rounded-xl border border-slate-200 bg-slate-50 p-4">
+          <figure class="max-w-3xl mx-auto">
+            <img
+              src="../reports/grafico_validacion.png"
+              alt="Boxplot comparativo del índice de participación según nivel de rendimiento académico (Bajo, Medio y Alto)"
+              class="w-full h-auto rounded-lg border border-slate-200 bg-white shadow-sm"
+            >
+            <figcaption class="text-xs text-slate-600 text-center mt-3">
+              Distribución del índice de participación por nivel de rendimiento real (300 DPI). Se observa separación monotónica consistente entre los tres grupos.
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    // --- Control accesible de pestañas ---
+    const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+    const panels = Array.from(document.querySelectorAll('[role="tabpanel"]'));
+
+    function activateTab(targetTab) {
+      tabs.forEach((tab, index) => {
+        const isSelected = tab === targetTab;
+        tab.setAttribute("aria-selected", String(isSelected));
+        tab.tabIndex = isSelected ? 0 : -1;
+        panels[index].hidden = !isSelected;
+      });
+    }
+
+    tabs.forEach((tab, index) => {
+      tab.addEventListener("click", () => activateTab(tab));
+      tab.addEventListener("keydown", (event) => {
+        let nextIndex = null;
+        if (event.key === "ArrowRight") nextIndex = (index + 1) % tabs.length;
+        if (event.key === "ArrowLeft") nextIndex = (index - 1 + tabs.length) % tabs.length;
+        if (event.key === "Home") nextIndex = 0;
+        if (event.key === "End") nextIndex = tabs.length - 1;
+        if (nextIndex !== null) {
+          event.preventDefault();
+          tabs[nextIndex].focus();
+          activateTab(tabs[nextIndex]);
+        }
+      });
+    });
+
+    // --- Datos Pestaña 1: Alumnos en riesgo (< 25%) ---
+    const muestraRiesgo = [
+      { alumno_id: "A001", GradeID: "G-04", Topic: "IT", VisITedResources: 16, indice_participacion: 13.25, faltas_mas_7: "No", Class: "M" },
+      { alumno_id: "A002", GradeID: "G-04", Topic: "IT", VisITedResources: 20, indice_participacion: 17.0, faltas_mas_7: "No", Class: "M" },
+      { alumno_id: "A003", GradeID: "G-04", Topic: "IT", VisITedResources: 7, indice_participacion: 11.75, faltas_mas_7: "Sí", Class: "L" },
+      { alumno_id: "A004", GradeID: "G-04", Topic: "IT", VisITedResources: 25, indice_participacion: 23.75, faltas_mas_7: "Sí", Class: "L" },
+      { alumno_id: "A007", GradeID: "G-07", Topic: "Math", VisITedResources: 12, indice_participacion: 16.0, faltas_mas_7: "Sí", Class: "L" },
+      { alumno_id: "A008", GradeID: "G-07", Topic: "Math", VisITedResources: 10, indice_participacion: 24.25, faltas_mas_7: "No", Class: "M" },
+      { alumno_id: "A009", GradeID: "G-07", Topic: "Math", VisITedResources: 21, indice_participacion: 24.75, faltas_mas_7: "No", Class: "M" },
+      { alumno_id: "A012", GradeID: "G-07", Topic: "Math", VisITedResources: 6, indice_participacion: 14.0, faltas_mas_7: "No", Class: "M" },
+      { alumno_id: "A013", GradeID: "G-04", Topic: "IT", VisITedResources: 1, indice_participacion: 4.25, faltas_mas_7: "Sí", Class: "L" },
+      { alumno_id: "A014", GradeID: "G-08", Topic: "Math", VisITedResources: 14, indice_participacion: 16.25, faltas_mas_7: "Sí", Class: "L" },
+      { alumno_id: "A024", GradeID: "G-07", Topic: "IT", VisITedResources: 0, indice_participacion: 13.5, faltas_mas_7: "Sí", Class: "L" },
+      { alumno_id: "A025", GradeID: "G-07", Topic: "IT", VisITedResources: 2, indice_participacion: 18.75, faltas_mas_7: "Sí", Class: "L" }
+    ];
+
+    let alumnosRiesgo = [...muestraRiesgo];
+    const tablaRiesgoBody = document.getElementById("tabla-riesgo-body");
+    const filtroRiesgo = document.getElementById("filtro-riesgo");
+
+    function renderTablaRiesgo(lista) {
+      tablaRiesgoBody.innerHTML = "";
+      if (!lista.length) {
+        const fila = document.createElement("tr");
+        const celda = document.createElement("td");
+        celda.colSpan = 7;
+        celda.className = "px-4 py-6 text-center text-slate-500";
+        celda.textContent = "No se encontraron alumnos con ese criterio.";
+        fila.appendChild(celda);
+        tablaRiesgoBody.appendChild(fila);
+        return;
+      }
+
+      lista.forEach((alumno) => {
+        const tr = document.createElement("tr");
+        tr.className = "hover:bg-slate-50";
+
+        const badgeFaltas = alumno.faltas_mas_7 === "Sí"
+          ? '<span class="inline-flex px-2 py-0.5 rounded-full text-xs font-semibold bg-red-100 text-red-800">Sí</span>'
+          : '<span class="inline-flex px-2 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">No</span>';
+
+        const claseColor = alumno.Class === "L"
+          ? "bg-red-100 text-red-800"
+          : (alumno.Class === "M" ? "bg-amber-100 text-amber-800" : "bg-emerald-100 text-emerald-800");
+
+        tr.innerHTML = `
+          <td class="px-4 py-3 font-semibold text-slate-900">${alumno.alumno_id}</td>
+          <td class="px-4 py-3 text-slate-600">${alumno.GradeID}</td>
+          <td class="px-4 py-3 text-slate-700">${alumno.Topic}</td>
+          <td class="px-4 py-3 font-semibold text-red-700">${Number(alumno.indice_participacion).toFixed(2)}%</td>
+          <td class="px-4 py-3 text-slate-700">${alumno.VisITedResources}</td>
+          <td class="px-4 py-3">${badgeFaltas}</td>
+          <td class="px-4 py-3"><span class="inline-flex px-2 py-0.5 rounded-full text-xs font-semibold ${claseColor}">${alumno.Class}</span></td>
+        `;
+        tablaRiesgoBody.appendChild(tr);
+      });
+    }
+
+    filtroRiesgo.addEventListener("input", (e) => {
+      const q = e.target.value.trim().toLowerCase();
+      const filtrados = alumnosRiesgo.filter((a) =>
+        a.alumno_id.toLowerCase().includes(q) || a.Topic.toLowerCase().includes(q)
+      );
+      renderTablaRiesgo(filtrados);
+    });
+
+    // Intentar cargar todos los registros si se sirve vía HTTP local
+    fetch("../data/xAPI-Edu-Data_enriched.csv")
+      .then((res) => (res.ok ? res.text() : Promise.reject()))
+      .then((csvText) => {
+        const lineas = csvText.trim().split(/\r?\n/);
+        const headers = lineas[0].split(",");
+        const idx = (col) => headers.indexOf(col);
+        const todos = lineas.slice(1).map((linea) => {
+          const c = linea.split(",");
+          return {
+            alumno_id: c[idx("alumno_id")],
+            GradeID: c[idx("GradeID")],
+            Topic: c[idx("Topic")],
+            VisITedResources: Number(c[idx("VisITedResources")]),
+            indice_participacion: Number(c[idx("indice_participacion")]),
+            faltas_mas_7: c[idx("faltas_mas_7")],
+            Class: c[idx("Class")]
+          };
+        });
+        alumnosRiesgo = todos.filter((a) => a.indice_participacion < 25);
+        document.getElementById("kpi-riesgo-total").textContent = String(alumnosRiesgo.length);
+        document.getElementById("kpi-riesgo-pct").textContent =
+          `${((alumnosRiesgo.length / todos.length) * 100).toFixed(1)}%`;
+        document.getElementById("riesgo-fuente-info").textContent =
+          `Mostrando los ${alumnosRiesgo.length} alumnos en riesgo cargados desde xAPI-Edu-Data_enriched.csv.`;
+        renderTablaRiesgo(alumnosRiesgo);
+      })
+      .catch(() => {
+        renderTablaRiesgo(alumnosRiesgo);
+      });
+
+    // --- Datos Pestaña 2: Ranking de asignaturas críticas ---
+    const rankingTemas = [
+      { Topic: "IT", nota_promedio: 1.76, indice_participacion_promedio: 31.86, total_alumnos: 95 },
+      { Topic: "Spanish", nota_promedio: 1.88, indice_participacion_promedio: 40.72, total_alumnos: 25 },
+      { Topic: "Math", nota_promedio: 1.95, indice_participacion_promedio: 35.76, total_alumnos: 21 },
+      { Topic: "Arabic", nota_promedio: 2.03, indice_participacion_promedio: 45.14, total_alumnos: 59 },
+      { Topic: "History", nota_promedio: 2.05, indice_participacion_promedio: 62.67, total_alumnos: 19 },
+      { Topic: "French", nota_promedio: 2.06, indice_participacion_promedio: 40.62, total_alumnos: 65 },
+      { Topic: "Chemistry", nota_promedio: 2.08, indice_participacion_promedio: 51.89, total_alumnos: 24 },
+      { Topic: "Quran", nota_promedio: 2.09, indice_participacion_promedio: 51.92, total_alumnos: 22 },
+      { Topic: "Science", nota_promedio: 2.12, indice_participacion_promedio: 54.28, total_alumnos: 51 },
+      { Topic: "English", nota_promedio: 2.16, indice_participacion_promedio: 45.58, total_alumnos: 45 },
+      { Topic: "Geology", nota_promedio: 2.25, indice_participacion_promedio: 67.40, total_alumnos: 24 },
+      { Topic: "Biology", nota_promedio: 2.40, indice_participacion_promedio: 60.62, total_alumnos: 30 }
+    ];
+
+    const tablaTemasBody = document.getElementById("tabla-temas-body");
+    rankingTemas.forEach((tema, idx) => {
+      const tr = document.createElement("tr");
+      tr.className = "hover:bg-slate-50";
+
+      let prioridad = '<span class="inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">Estable</span>';
+      if (tema.nota_promedio < 2.0) {
+        prioridad = '<span class="inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold bg-red-100 text-red-800">Crítica</span>';
+      } else if (tema.nota_promedio < 2.1) {
+        prioridad = '<span class="inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">Atención</span>';
+      }
+
+      tr.innerHTML = `
+        <td class="px-4 py-3 text-slate-500 font-medium">${idx + 1}</td>
+        <td class="px-4 py-3 font-semibold text-slate-900">${tema.Topic}</td>
+        <td class="px-4 py-3 font-medium text-slate-800">${tema.nota_promedio.toFixed(2)} / 3.00</td>
+        <td class="px-4 py-3">
+          <div class="flex items-center gap-2">
+            <div class="w-24 bg-slate-200 rounded-full h-2">
+              <div class="bg-blue-600 h-2 rounded-full" style="width: ${Math.min(tema.indice_participacion_promedio, 100)}%"></div>
+            </div>
+            <span class="text-slate-700 font-medium">${tema.indice_participacion_promedio.toFixed(2)}</span>
+          </div>
+        </td>
+        <td class="px-4 py-3 text-slate-600">${tema.total_alumnos}</td>
+        <td class="px-4 py-3">${prioridad}</td>
+      `;
+      tablaTemasBody.appendChild(tr);
+    });
+  </script>
+</body>
+</html>

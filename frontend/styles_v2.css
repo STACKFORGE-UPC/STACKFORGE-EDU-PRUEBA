@@ -1,0 +1,1169 @@
+/*
+ * STACKFORGE — Design System v2
+ * Paleta profesional, tipografía jerárquica, microinteracciones y whitespace.
+ * Importa sobre styles.css (Tailwind base) o úsalo independiente.
+ */
+
+/* Importar Inter desde Google Fonts si hay conexión; fallback al stack del sistema */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+/* =========================================================
+   1. VARIABLES DE DISEÑO (Custom Properties)
+   ========================================================= */
+:root {
+  /* Primario — Azul corporativo */
+  --sf-blue-50:  #eff6ff;
+  --sf-blue-100: #dbeafe;
+  --sf-blue-200: #bfdbfe;
+  --sf-blue-500: #3b82f6;
+  --sf-blue-600: #2563eb;
+  --sf-blue-700: #1d4ed8;
+  --sf-blue-800: #1e40af;
+  --sf-blue-900: #1e3a8a;
+
+  /* Neutrales cálidos */
+  --sf-bg:        #f8f7f5;
+  --sf-surface:   #ffffff;
+  --sf-border:    #e5e2de;
+  --sf-muted:     #9b9490;
+  --sf-text-sm:   #6b6560;
+  --sf-text:      #1c1917;
+
+  /* Acento éxito — Verde esmeralda */
+  --sf-green-50:  #ecfdf5;
+  --sf-green-100: #d1fae5;
+  --sf-green-200: #a7f3d0;
+  --sf-green-500: #10b981;
+  --sf-green-600: #059669;
+  --sf-green-700: #047857;
+  --sf-green-800: #065f46;
+
+  /* Acento advertencia — Naranja ámbar */
+  --sf-amber-50:  #fffbeb;
+  --sf-amber-100: #fef3c7;
+  --sf-amber-200: #fde68a;
+  --sf-amber-500: #f59e0b;
+  --sf-amber-600: #d97706;
+  --sf-amber-700: #b45309;
+  --sf-amber-800: #92400e;
+
+  /* Acento peligro — Rojo */
+  --sf-red-50:   #fef2f2;
+  --sf-red-100:  #fee2e2;
+  --sf-red-200:  #fecaca;
+  --sf-red-500:  #ef4444;
+  --sf-red-600:  #dc2626;
+  --sf-red-700:  #b91c1c;
+  --sf-red-800:  #991b1b;
+
+  /* Tipografía */
+  --sf-font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --sf-font-mono: 'JetBrains Mono', 'Cascadia Code', monospace;
+
+  /* Sombras */
+  --sf-shadow-xs:  0 1px 2px 0 rgb(0 0 0 / 0.04);
+  --sf-shadow-sm:  0 1px 3px 0 rgb(0 0 0 / 0.07), 0 1px 2px -1px rgb(0 0 0 / 0.05);
+  --sf-shadow-md:  0 4px 6px -1px rgb(0 0 0 / 0.08), 0 2px 4px -2px rgb(0 0 0 / 0.05);
+  --sf-shadow-lg:  0 10px 15px -3px rgb(0 0 0 / 0.08), 0 4px 6px -4px rgb(0 0 0 / 0.05);
+  --sf-shadow-xl:  0 20px 25px -5px rgb(0 0 0 / 0.08), 0 8px 10px -6px rgb(0 0 0 / 0.04);
+
+  /* Radios */
+  --sf-radius-sm: 6px;
+  --sf-radius:    10px;
+  --sf-radius-lg: 14px;
+  --sf-radius-xl: 20px;
+
+  /* Transiciones */
+  --sf-ease:      cubic-bezier(0.16, 1, 0.3, 1);
+  --sf-ease-in:   cubic-bezier(0.55, 0, 1, 0.45);
+  --sf-t-fast:    120ms;
+  --sf-t-normal:  220ms;
+  --sf-t-slow:    400ms;
+}
+
+/* =========================================================
+   2. RESET Y BASE
+   ========================================================= */
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: var(--sf-font-sans);
+  background-color: var(--sf-bg);
+  color: var(--sf-text);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+}
+
+/* =========================================================
+   3. TIPOGRAFÍA JERÁRQUICA
+   ========================================================= */
+.sf-display {
+  font-size: clamp(1.5rem, 4vw, 2.25rem);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  color: var(--sf-text);
+}
+
+.sf-h1 {
+  font-size: clamp(1.25rem, 3vw, 1.75rem);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: var(--sf-text);
+}
+
+.sf-h2 {
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: -0.015em;
+  color: var(--sf-text);
+}
+
+.sf-h3 {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--sf-text);
+}
+
+.sf-label {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--sf-muted);
+}
+
+.sf-body {
+  font-size: 0.9375rem;
+  color: var(--sf-text-sm);
+  line-height: 1.65;
+}
+
+.sf-caption {
+  font-size: 0.75rem;
+  color: var(--sf-muted);
+  line-height: 1.5;
+}
+
+code, kbd, pre {
+  font-family: var(--sf-font-mono);
+  font-size: 0.8125em;
+}
+
+/* =========================================================
+   4. FOCO ACCESIBLE
+   ========================================================= */
+:focus-visible {
+  outline: 2.5px solid var(--sf-blue-600);
+  outline-offset: 2px;
+  border-radius: var(--sf-radius-sm);
+}
+
+/* =========================================================
+   5. HEADER / NAVEGACIÓN
+   ========================================================= */
+.sf-header {
+  background: var(--sf-surface);
+  border-bottom: 1px solid var(--sf-border);
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  background-color: rgb(255 255 255 / 0.92);
+  box-shadow: var(--sf-shadow-xs);
+}
+
+.sf-logo-mark {
+  width: 38px;
+  height: 38px;
+  border-radius: var(--sf-radius);
+  background: linear-gradient(135deg, var(--sf-blue-600) 0%, var(--sf-blue-800) 100%);
+  color: #fff;
+  font-weight: 800;
+  font-size: 0.8125rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 2px 8px rgb(37 99 235 / 0.35);
+  letter-spacing: 0.03em;
+}
+
+/* Role switcher pill */
+.sf-role-switcher {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--sf-bg);
+  border: 1px solid var(--sf-border);
+  padding: 4px;
+  border-radius: 999px;
+}
+
+.sf-role-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 18px;
+  min-height: 36px;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+  transition:
+    background var(--sf-t-normal) var(--sf-ease),
+    color var(--sf-t-normal) var(--sf-ease),
+    box-shadow var(--sf-t-normal) var(--sf-ease);
+  color: var(--sf-muted);
+  background: transparent;
+  white-space: nowrap;
+}
+
+.sf-role-btn[aria-pressed="true"] {
+  background: var(--sf-surface);
+  color: var(--sf-blue-700);
+  box-shadow: var(--sf-shadow-sm), 0 0 0 1px var(--sf-blue-100);
+}
+
+.sf-role-btn:hover:not([aria-pressed="true"]) {
+  background: rgb(0 0 0 / 0.04);
+  color: var(--sf-text);
+}
+
+/* =========================================================
+   6. SUPERFICIE / TARJETA BASE
+   ========================================================= */
+.sf-card {
+  background: var(--sf-surface);
+  border: 1px solid var(--sf-border);
+  border-radius: var(--sf-radius-lg);
+  box-shadow: var(--sf-shadow-sm);
+  transition: box-shadow var(--sf-t-normal) var(--sf-ease);
+}
+
+.sf-card:focus-within,
+.sf-card:hover {
+  box-shadow: var(--sf-shadow-md);
+}
+
+/* =========================================================
+   7. BOTONES
+   ========================================================= */
+.sf-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 20px;
+  min-height: 44px;
+  border-radius: var(--sf-radius);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  text-decoration: none;
+  transition:
+    background var(--sf-t-fast) var(--sf-ease),
+    box-shadow var(--sf-t-fast) var(--sf-ease),
+    transform var(--sf-t-fast) var(--sf-ease),
+    opacity var(--sf-t-fast) var(--sf-ease);
+  user-select: none;
+  white-space: nowrap;
+}
+
+.sf-btn:active:not(:disabled) {
+  transform: scale(0.975);
+}
+
+/* Primary */
+.sf-btn-primary {
+  background: var(--sf-blue-600);
+  color: #fff;
+  box-shadow: 0 1px 3px rgb(37 99 235 / 0.4), inset 0 1px 0 rgb(255 255 255 / 0.08);
+}
+.sf-btn-primary:hover:not(:disabled) {
+  background: var(--sf-blue-700);
+  box-shadow: 0 4px 12px rgb(37 99 235 / 0.4);
+}
+
+/* Secondary */
+.sf-btn-secondary {
+  background: var(--sf-surface);
+  color: var(--sf-blue-700);
+  border: 1.5px solid var(--sf-blue-200);
+  box-shadow: var(--sf-shadow-xs);
+}
+.sf-btn-secondary:hover:not(:disabled) {
+  background: var(--sf-blue-50);
+  border-color: var(--sf-blue-500);
+}
+
+/* Ghost */
+.sf-btn-ghost {
+  background: transparent;
+  color: var(--sf-text-sm);
+  border: 1.5px solid var(--sf-border);
+}
+.sf-btn-ghost:hover:not(:disabled) {
+  background: var(--sf-bg);
+  color: var(--sf-text);
+  border-color: #c8c3bd;
+}
+
+/* Danger */
+.sf-btn-danger {
+  background: var(--sf-red-600);
+  color: #fff;
+}
+.sf-btn-danger:hover:not(:disabled) {
+  background: var(--sf-red-700);
+}
+
+/* Success */
+.sf-btn-success {
+  background: var(--sf-green-600);
+  color: #fff;
+}
+.sf-btn-success:hover:not(:disabled) {
+  background: var(--sf-green-700);
+}
+
+/* Disabled */
+.sf-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+}
+
+/* Small */
+.sf-btn-sm {
+  padding: 6px 14px;
+  min-height: 34px;
+  font-size: 0.8125rem;
+  border-radius: var(--sf-radius-sm);
+}
+
+/* =========================================================
+   8. BADGES / ETIQUETAS
+   ========================================================= */
+.sf-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+
+.sf-badge-red    { background: var(--sf-red-100);   color: var(--sf-red-800); }
+.sf-badge-amber  { background: var(--sf-amber-100); color: var(--sf-amber-800); }
+.sf-badge-green  { background: var(--sf-green-100); color: var(--sf-green-800); }
+.sf-badge-blue   { background: var(--sf-blue-100);  color: var(--sf-blue-800); }
+.sf-badge-neutral{ background: #ece9e4; color: #5a534c; }
+
+/* =========================================================
+   9. KPI / STAT CARDS
+   ========================================================= */
+.sf-kpi {
+  background: var(--sf-surface);
+  border: 1px solid var(--sf-border);
+  border-radius: var(--sf-radius-lg);
+  padding: 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: box-shadow var(--sf-t-normal) var(--sf-ease), transform var(--sf-t-normal) var(--sf-ease);
+  box-shadow: var(--sf-shadow-xs);
+}
+.sf-kpi:hover {
+  box-shadow: var(--sf-shadow-md);
+  transform: translateY(-1px);
+}
+
+.sf-kpi-label {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.sf-kpi-value {
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.sf-kpi-desc {
+  font-size: 0.75rem;
+  margin-top: 2px;
+}
+
+/* Variantes de color */
+.sf-kpi-red    .sf-kpi-label { color: var(--sf-red-700); }
+.sf-kpi-red    .sf-kpi-value { color: var(--sf-red-800); }
+.sf-kpi-red    .sf-kpi-desc  { color: var(--sf-red-700); }
+.sf-kpi-red    { border-color: var(--sf-red-200);   background: var(--sf-red-50); }
+
+.sf-kpi-amber  .sf-kpi-label { color: var(--sf-amber-700); }
+.sf-kpi-amber  .sf-kpi-value { color: var(--sf-amber-800); }
+.sf-kpi-amber  .sf-kpi-desc  { color: var(--sf-amber-700); }
+.sf-kpi-amber  { border-color: var(--sf-amber-200); background: var(--sf-amber-50); }
+
+.sf-kpi-green  .sf-kpi-label { color: var(--sf-green-700); }
+.sf-kpi-green  .sf-kpi-value { color: var(--sf-green-800); }
+.sf-kpi-green  .sf-kpi-desc  { color: var(--sf-green-700); }
+.sf-kpi-green  { border-color: var(--sf-green-200); background: var(--sf-green-50); }
+
+.sf-kpi-blue   .sf-kpi-label { color: var(--sf-blue-700); }
+.sf-kpi-blue   .sf-kpi-value { color: var(--sf-blue-800); }
+.sf-kpi-blue   .sf-kpi-desc  { color: var(--sf-blue-700); }
+.sf-kpi-blue   { border-color: var(--sf-blue-200);  background: var(--sf-blue-50); }
+
+/* =========================================================
+   10. TARJETAS DE ALUMNO (Student Cards — reemplaza tabla densa)
+   ========================================================= */
+.sf-student-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 14px;
+}
+
+.sf-student-card {
+  background: var(--sf-surface);
+  border: 1px solid var(--sf-border);
+  border-radius: var(--sf-radius-lg);
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition:
+    box-shadow var(--sf-t-normal) var(--sf-ease),
+    border-color var(--sf-t-normal) var(--sf-ease),
+    transform var(--sf-t-normal) var(--sf-ease);
+  box-shadow: var(--sf-shadow-xs);
+  cursor: default;
+}
+
+.sf-student-card:hover {
+  box-shadow: var(--sf-shadow-md);
+  border-color: #d0cbc4;
+  transform: translateY(-2px);
+}
+
+/* Cabecera de la tarjeta */
+.sf-student-card__header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.sf-student-card__avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--sf-radius);
+  background: linear-gradient(135deg, var(--sf-blue-500), var(--sf-blue-700));
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  letter-spacing: 0.03em;
+  box-shadow: 0 2px 6px rgb(37 99 235 / 0.3);
+}
+
+.sf-student-card__avatar--red {
+  background: linear-gradient(135deg, var(--sf-red-500), var(--sf-red-700));
+  box-shadow: 0 2px 6px rgb(220 38 38 / 0.3);
+}
+
+.sf-student-card__avatar--amber {
+  background: linear-gradient(135deg, var(--sf-amber-500), var(--sf-amber-600));
+  box-shadow: 0 2px 6px rgb(217 119 6 / 0.3);
+}
+
+.sf-student-card__id {
+  font-weight: 700;
+  font-size: 0.9375rem;
+  color: var(--sf-text);
+  line-height: 1.2;
+}
+
+.sf-student-card__meta {
+  font-size: 0.75rem;
+  color: var(--sf-muted);
+  margin-top: 1px;
+}
+
+/* Barra de progreso del índice */
+.sf-student-card__progress-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  color: var(--sf-text-sm);
+  margin-bottom: 5px;
+}
+
+.sf-student-card__progress-label strong {
+  font-weight: 700;
+  color: var(--sf-red-700);
+}
+
+.sf-progress-track {
+  width: 100%;
+  height: 7px;
+  background: #ede9e3;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.sf-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.6s var(--sf-ease);
+}
+
+.sf-progress-fill--red    { background: linear-gradient(90deg, var(--sf-red-500), var(--sf-red-600)); }
+.sf-progress-fill--amber  { background: linear-gradient(90deg, var(--sf-amber-500), var(--sf-amber-600)); }
+.sf-progress-fill--green  { background: linear-gradient(90deg, var(--sf-green-500), var(--sf-green-600)); }
+.sf-progress-fill--blue   { background: linear-gradient(90deg, var(--sf-blue-500), var(--sf-blue-600)); }
+
+/* Footer de la tarjeta */
+.sf-student-card__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--sf-border);
+}
+
+/* =========================================================
+   11. GAUGE (Velocímetro Dinámico)
+   ========================================================= */
+.sf-gauge-wrapper {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.sf-gauge-svg {
+  filter: drop-shadow(0 4px 12px rgb(0 0 0 / 0.08));
+  overflow: visible;
+}
+
+.gauge-arc {
+  transition: stroke-dashoffset 0.9s var(--sf-ease), stroke 0.4s ease;
+}
+
+/* Texto central del gauge */
+.sf-gauge-center-value {
+  font-size: 28px;
+  font-weight: 800;
+  fill: var(--sf-text);
+  letter-spacing: -0.03em;
+}
+
+.sf-gauge-center-label {
+  font-size: 10.5px;
+  fill: var(--sf-muted);
+}
+
+/* Leyenda bajo el gauge */
+.sf-gauge-legend {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  font-size: 0.75rem;
+  color: var(--sf-text-sm);
+}
+
+.sf-gauge-legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+/* Zona coloreada bajo el semicírculo */
+.sf-gauge-zones {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  max-width: 220px;
+  margin-top: -4px;
+  font-size: 0.625rem;
+  font-weight: 700;
+  color: var(--sf-muted);
+  letter-spacing: 0.04em;
+}
+
+/* =========================================================
+   12. ROADMAP HORIZONTAL (Línea de tiempo)
+   ========================================================= */
+.sf-roadmap {
+  display: flex;
+  gap: 0;
+  overflow-x: auto;
+  padding-bottom: 8px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--sf-border) transparent;
+}
+
+.sf-roadmap-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1;
+  min-width: 140px;
+  position: relative;
+}
+
+/* Línea conectora */
+.sf-roadmap-step:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 20px;
+  left: 50%;
+  right: -50%;
+  height: 3px;
+  background: var(--sf-border);
+  z-index: 0;
+  transition: background var(--sf-t-slow) ease;
+}
+
+.sf-roadmap-step.done:not(:last-child)::after {
+  background: var(--sf-green-500);
+}
+
+/* Nodo del paso */
+.sf-roadmap-node {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8125rem;
+  font-weight: 800;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 1;
+  transition:
+    background var(--sf-t-normal) var(--sf-ease),
+    box-shadow var(--sf-t-normal) var(--sf-ease),
+    transform var(--sf-t-normal) var(--sf-ease);
+  border: 3px solid var(--sf-surface);
+  box-shadow: 0 0 0 3px var(--sf-border);
+  cursor: default;
+}
+
+.sf-roadmap-node--done {
+  background: var(--sf-green-600);
+  color: #fff;
+  box-shadow: 0 0 0 3px var(--sf-green-200), 0 4px 12px rgb(5 150 105 / 0.35);
+}
+
+.sf-roadmap-node--active {
+  background: var(--sf-amber-500);
+  color: #fff;
+  box-shadow: 0 0 0 3px var(--sf-amber-200), 0 4px 12px rgb(245 158 11 / 0.4);
+  animation: sf-pulse 2s infinite;
+}
+
+.sf-roadmap-node--pending {
+  background: #ede9e3;
+  color: var(--sf-muted);
+  box-shadow: 0 0 0 3px var(--sf-border);
+}
+
+@keyframes sf-pulse {
+  0%, 100% { box-shadow: 0 0 0 3px var(--sf-amber-200), 0 4px 12px rgb(245 158 11 / 0.4); }
+  50%       { box-shadow: 0 0 0 6px var(--sf-amber-100), 0 4px 16px rgb(245 158 11 / 0.5); }
+}
+
+/* Contenido del paso */
+.sf-roadmap-content {
+  margin-top: 12px;
+  text-align: center;
+  padding: 0 8px;
+}
+
+.sf-roadmap-content__title {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--sf-text);
+  line-height: 1.35;
+  margin-bottom: 4px;
+}
+
+.sf-roadmap-content__sub {
+  font-size: 0.6875rem;
+  color: var(--sf-muted);
+}
+
+/* Botón del paso activo */
+.sf-roadmap-btn {
+  margin-top: 10px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  background: var(--sf-blue-600);
+  color: #fff;
+  border: none;
+  cursor: pointer;
+  transition: background var(--sf-t-fast) ease, transform var(--sf-t-fast) ease;
+  min-height: 32px;
+}
+.sf-roadmap-btn:hover { background: var(--sf-blue-700); transform: scale(1.04); }
+
+/* =========================================================
+   13. ALERTA PERSONALIZADA
+   ========================================================= */
+.sf-alert {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px 20px;
+  border-radius: var(--sf-radius-lg);
+  border-left: 4px solid;
+  box-shadow: var(--sf-shadow-sm);
+}
+
+@media (min-width: 640px) {
+  .sf-alert {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+
+.sf-alert-amber {
+  background: var(--sf-amber-50);
+  border-color: var(--sf-amber-500);
+  border-left-color: var(--sf-amber-500);
+  border-top: 1px solid var(--sf-amber-200);
+  border-right: 1px solid var(--sf-amber-200);
+  border-bottom: 1px solid var(--sf-amber-200);
+}
+
+.sf-alert-red {
+  background: var(--sf-red-50);
+  border-color: var(--sf-red-500);
+  border-top: 1px solid var(--sf-red-200);
+  border-right: 1px solid var(--sf-red-200);
+  border-bottom: 1px solid var(--sf-red-200);
+}
+
+.sf-alert-green {
+  background: var(--sf-green-50);
+  border-color: var(--sf-green-500);
+  border-top: 1px solid var(--sf-green-200);
+  border-right: 1px solid var(--sf-green-200);
+  border-bottom: 1px solid var(--sf-green-200);
+}
+
+.sf-alert__icon {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--sf-radius);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+
+.sf-alert-amber .sf-alert__icon { background: var(--sf-amber-200); color: var(--sf-amber-800); }
+.sf-alert-red   .sf-alert__icon { background: var(--sf-red-200);   color: var(--sf-red-800); }
+.sf-alert-green .sf-alert__icon { background: var(--sf-green-200); color: var(--sf-green-800); }
+
+.sf-alert__label {
+  font-size: 0.6875rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.sf-alert-amber .sf-alert__label { color: var(--sf-amber-800); }
+.sf-alert-red   .sf-alert__label { color: var(--sf-red-800); }
+.sf-alert-green .sf-alert__label { color: var(--sf-green-800); }
+
+.sf-alert__msg {
+  font-size: 0.9rem;
+  margin-top: 2px;
+  line-height: 1.55;
+}
+
+.sf-alert-amber .sf-alert__msg { color: #7c5307; }
+.sf-alert-red   .sf-alert__msg { color: var(--sf-red-800); }
+.sf-alert-green .sf-alert__msg { color: var(--sf-green-800); }
+
+/* =========================================================
+   14. TABS (Pestañas del Docente)
+   ========================================================= */
+.sf-tablist {
+  display: flex;
+  overflow-x: auto;
+  gap: 2px;
+  padding: 6px 6px 0;
+  border-bottom: 1.5px solid var(--sf-border);
+  scrollbar-width: none;
+}
+
+.sf-tablist::-webkit-scrollbar { display: none; }
+
+.sf-tab {
+  flex-shrink: 0;
+  padding: 10px 20px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--sf-muted);
+  background: transparent;
+  border: none;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -1.5px;
+  border-radius: var(--sf-radius) var(--sf-radius) 0 0;
+  cursor: pointer;
+  transition:
+    color var(--sf-t-normal) ease,
+    background var(--sf-t-normal) ease,
+    border-color var(--sf-t-normal) ease;
+  white-space: nowrap;
+  min-height: 44px;
+}
+
+.sf-tab:hover:not([aria-selected="true"]) {
+  color: var(--sf-text);
+  background: var(--sf-bg);
+}
+
+.sf-tab[aria-selected="true"] {
+  color: var(--sf-blue-700);
+  border-bottom-color: var(--sf-blue-600);
+  background: var(--sf-blue-50);
+}
+
+/* =========================================================
+   15. TABLA ACADÉMICA
+   ========================================================= */
+.sf-table-wrap {
+  overflow-x: auto;
+  border-radius: var(--sf-radius-lg);
+  border: 1px solid var(--sf-border);
+  box-shadow: var(--sf-shadow-xs);
+}
+
+.sf-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.sf-table thead {
+  background: var(--sf-bg);
+}
+
+.sf-table th {
+  padding: 11px 16px;
+  text-align: left;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--sf-muted);
+  border-bottom: 1.5px solid var(--sf-border);
+  white-space: nowrap;
+}
+
+.sf-table td {
+  padding: 11px 16px;
+  border-bottom: 1px solid var(--sf-border);
+  vertical-align: middle;
+  color: var(--sf-text-sm);
+}
+
+.sf-table tbody tr:last-child td { border-bottom: none; }
+
+.sf-table tbody tr {
+  transition: background var(--sf-t-fast) ease;
+}
+.sf-table tbody tr:hover { background: var(--sf-blue-50); }
+
+/* =========================================================
+   16. INPUT / SEARCH
+   ========================================================= */
+.sf-input {
+  display: block;
+  width: 100%;
+  padding: 9px 14px;
+  min-height: 42px;
+  border: 1.5px solid var(--sf-border);
+  border-radius: var(--sf-radius);
+  background: var(--sf-surface);
+  font-size: 0.875rem;
+  color: var(--sf-text);
+  outline: none;
+  transition: border-color var(--sf-t-fast) ease, box-shadow var(--sf-t-fast) ease;
+}
+
+.sf-input::placeholder { color: var(--sf-muted); }
+
+.sf-input:hover { border-color: #c8c3bd; }
+
+.sf-input:focus {
+  border-color: var(--sf-blue-500);
+  box-shadow: 0 0 0 3px rgb(59 130 246 / 0.15);
+}
+
+/* =========================================================
+   17. MODAL / DIALOG
+   ========================================================= */
+dialog {
+  border: none;
+  padding: 0;
+  border-radius: var(--sf-radius-xl);
+  box-shadow: var(--sf-shadow-xl);
+  background: var(--sf-surface);
+  max-width: min(680px, 95vw);
+  width: 100%;
+  margin: auto;
+  animation: sf-modal-in 0.28s var(--sf-ease);
+}
+
+@keyframes sf-modal-in {
+  from { opacity: 0; transform: translateY(20px) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+dialog::backdrop {
+  background: rgb(10 10 10 / 0.5);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  animation: sf-backdrop-in 0.25s ease;
+}
+
+@keyframes sf-backdrop-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.sf-modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 22px 24px 16px;
+  border-bottom: 1px solid var(--sf-border);
+}
+
+.sf-modal-body {
+  padding: 24px;
+  max-height: 72vh;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--sf-border) transparent;
+}
+
+.sf-modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 16px 24px;
+  border-top: 1px solid var(--sf-border);
+  background: var(--sf-bg);
+  border-radius: 0 0 var(--sf-radius-xl) var(--sf-radius-xl);
+}
+
+/* =========================================================
+   18. QUIZ (micro-cuestionario)
+   ========================================================= */
+.sf-quiz-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: var(--sf-radius);
+  border: 1.5px solid var(--sf-border);
+  background: var(--sf-surface);
+  cursor: pointer;
+  min-height: 52px;
+  transition:
+    border-color var(--sf-t-fast) ease,
+    background var(--sf-t-fast) ease,
+    box-shadow var(--sf-t-fast) ease;
+  margin-bottom: 8px;
+}
+
+.sf-quiz-option:hover {
+  border-color: var(--sf-blue-300);
+  background: var(--sf-blue-50);
+  box-shadow: var(--sf-shadow-xs);
+}
+
+.sf-quiz-option input[type="radio"] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--sf-blue-600);
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.sf-quiz-option label {
+  font-size: 0.875rem;
+  color: var(--sf-text);
+  cursor: pointer;
+  flex: 1;
+  line-height: 1.45;
+}
+
+/* Feedback */
+.sf-feedback-success {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 16px;
+  border-radius: var(--sf-radius);
+  background: var(--sf-green-50);
+  border: 1px solid var(--sf-green-200);
+  color: var(--sf-green-800);
+  font-size: 0.875rem;
+  font-weight: 500;
+  animation: sf-feedback-in 0.2s ease;
+}
+
+.sf-feedback-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 16px;
+  border-radius: var(--sf-radius);
+  background: var(--sf-red-50);
+  border: 1px solid var(--sf-red-200);
+  color: var(--sf-red-800);
+  font-size: 0.875rem;
+  font-weight: 500;
+  animation: sf-feedback-in 0.2s ease;
+}
+
+@keyframes sf-feedback-in {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* =========================================================
+   19. PERFIL DEL ALUMNO
+   ========================================================= */
+.sf-profile-avatar {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--sf-blue-500), var(--sf-blue-800));
+  color: #fff;
+  font-weight: 800;
+  font-size: 0.875rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 4px 14px rgb(37 99 235 / 0.4);
+  letter-spacing: 0.03em;
+}
+
+/* =========================================================
+   20. BARRA DE PROGRESO GENERAL
+   ========================================================= */
+.sf-progress-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sf-progress-bar__track {
+  flex: 1;
+  height: 8px;
+  background: #ede9e3;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.sf-progress-bar__fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--sf-blue-500), var(--sf-blue-600));
+  transition: width 0.7s var(--sf-ease);
+}
+
+/* =========================================================
+   21. SCROLL FINO GLOBAL
+   ========================================================= */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #d4cfca; border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: #b8b2ab; }
+
+/* =========================================================
+   22. UTILIDADES DE ESPACIADO Y LAYOUT
+   ========================================================= */
+.sf-section-gap { display: flex; flex-direction: column; gap: 28px; }
+.sf-panel-gap   { display: flex; flex-direction: column; gap: 20px; }
+.sf-stack       { display: flex; flex-direction: column; gap: 12px; }
+.sf-cluster     { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+.sf-divider {
+  border: none;
+  border-top: 1px solid var(--sf-border);
+  margin: 0;
+}
+
+/* =========================================================
+   23. SKELETON LOADER (para carga de API)
+   ========================================================= */
+@keyframes sf-shimmer {
+  0%   { background-position: -400px 0; }
+  100% { background-position: 400px 0; }
+}
+
+.sf-skeleton {
+  border-radius: var(--sf-radius-sm);
+  background: linear-gradient(90deg, #ede9e3 25%, #e4dfd8 50%, #ede9e3 75%);
+  background-size: 800px 100%;
+  animation: sf-shimmer 1.5s infinite linear;
+}
+
+/* =========================================================
+   24. RESPONSIVE
+   ========================================================= */
+@media (max-width: 639px) {
+  .sf-student-grid { grid-template-columns: 1fr; }
+  .sf-roadmap-step { min-width: 110px; }
+  .sf-modal-header { padding: 18px 16px 14px; }
+  .sf-modal-body   { padding: 18px 16px; }
+  .sf-modal-footer { padding: 14px 16px; }
+}

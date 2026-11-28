@@ -1,0 +1,14 @@
+google-genai>=1.0.0
+pandas
+numpy
+scipy
+matplotlib
+seaborn
+reportlab
+fastapi
+uvicorn
+watchdog
+psycopg2-binary
+python-dotenv
+httpx
+pytest

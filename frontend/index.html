@@ -1,0 +1,1369 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vista Docente | Plataforma Educativa STACKFORGE</title>
+  <!-- Tailwind base compilado -->
+  <link rel="stylesheet" href="styles.css">
+  <!-- Sistema de diseño STACKFORGE v2 -->
+  <link rel="stylesheet" href="styles_v2.css">
+  <style>
+    /* Ajustes de integración Tailwind + SF v2 */
+    body { background-color: var(--sf-bg); }
+
+    [role="tab"] { position: relative; }
+    [role="tab"][aria-selected="true"] {
+      color: var(--sf-blue-700);
+    }
+    [role="tab"][aria-selected="true"]::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0;
+      border-block-end: 3px solid var(--sf-blue-600);
+    }
+    [role="tab"]:focus-visible,
+    button:focus-visible,
+    a:focus-visible,
+    input:focus-visible {
+      outline: 2.5px solid var(--sf-blue-600);
+      outline-offset: 2px;
+    }
+
+    dialog::backdrop {
+      background: rgb(10 10 10 / 0.5);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+    }
+
+    /* Gauge — zonas de color en el arco de fondo */
+    .gauge-zone-low    { stop-color: #ef4444; }
+    .gauge-zone-mid    { stop-color: #f59e0b; }
+    .gauge-zone-high   { stop-color: #10b981; }
+
+    /* Animación de entrada para las tarjetas de alumno */
+    @keyframes sf-card-in {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .sf-student-card { animation: sf-card-in 0.3s var(--sf-ease) both; }
+
+    /* Escalonado de animación para la cuadrícula */
+    .sf-student-card:nth-child(1)  { animation-delay: 0.04s; }
+    .sf-student-card:nth-child(2)  { animation-delay: 0.08s; }
+    .sf-student-card:nth-child(3)  { animation-delay: 0.12s; }
+    .sf-student-card:nth-child(4)  { animation-delay: 0.16s; }
+    .sf-student-card:nth-child(5)  { animation-delay: 0.20s; }
+    .sf-student-card:nth-child(6)  { animation-delay: 0.24s; }
+
+    /* Tooltip del marker del promedio */
+    .gauge-avg-label {
+      font-size: 9px;
+      fill: var(--sf-text-sm);
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== HEADER ==================== -->
+  <header class="sf-header">
+    <div style="max-width:1152px;margin:0 auto;padding:0 20px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;min-height:62px;">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div class="sf-logo-mark" aria-hidden="true">SF</div>
+        <div>
+          <p class="sf-label" style="color:var(--sf-blue-600);">STACKFORGE · Analítica y LMS</p>
+          <h1 class="sf-h2" style="margin:1px 0 0;">Plataforma Educativa Integral</h1>
+        </div>
+      </div>
+
+      <!-- Selector de rol pill -->
+      <nav aria-label="Selector de rol" class="sf-role-switcher">
+        <button type="button" id="role-docente-btn" aria-pressed="true" class="sf-role-btn">
+          <span aria-hidden="true">🎓</span> Vista Docente
+        </button>
+        <button type="button" id="role-alumno-btn" aria-pressed="false" class="sf-role-btn">
+          <span aria-hidden="true">👤</span> Portal Estudiante
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main style="max-width:1152px;margin:0 auto;padding:28px 20px 48px;">
+
+    <!-- ==================== VISTA DOCENTE ==================== -->
+    <section id="view-docente" aria-labelledby="docente-heading">
+
+      <!-- Título + botón PDF -->
+      <div style="display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:24px;">
+        <div>
+          <h2 id="docente-heading" class="sf-h1">Dashboard de Seguimiento Docente</h2>
+          <p class="sf-body" style="margin-top:4px;">Monitoreo de riesgo académico, asignaturas críticas y validación estadística.</p>
+        </div>
+        <a
+          href="/reports/Reporte_Alertas_Docente.pdf"
+          download="Reporte_Alertas_Docente.pdf"
+          class="sf-btn sf-btn-primary"
+          style="text-decoration:none;"
+        >
+          <span aria-hidden="true">↓</span> Descargar Reporte PDF
+        </a>
+      </div>
+
+      <!-- Panel con tabs -->
+      <div class="sf-card" style="overflow:hidden;">
+        <div
+          role="tablist"
+          aria-label="Vistas de analítica académica"
+          class="sf-tablist"
+        >
+          <button type="button" role="tab" id="tab-riesgo"     aria-selected="true"  tabindex="0"  class="sf-tab">Alumnos en Riesgo (&lt; 25%)</button>
+          <button type="button" role="tab" id="tab-temas"      aria-selected="false" tabindex="-1" class="sf-tab">Asignaturas Críticas</button>
+          <button type="button" role="tab" id="tab-validacion" aria-selected="false" tabindex="-1" class="sf-tab">Validación del Índice</button>
+          <button type="button" role="tab" id="tab-simulador"  aria-selected="false" tabindex="-1" class="sf-tab">Simulador de Intervención</button>
+          <button type="button" role="tab" id="tab-agente"     aria-selected="false" tabindex="-1" class="sf-tab">Agente IA (Gemini)</button>
+        </div>
+
+        <!-- PESTAÑA 1: Alumnos en riesgo — tarjetas de alumno -->
+        <section role="tabpanel" id="panel-riesgo" aria-labelledby="tab-riesgo" style="padding:24px;">
+
+          <!-- KPIs -->
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:28px;">
+            <div class="sf-kpi sf-kpi-red">
+              <span class="sf-kpi-label">Alumnos en riesgo</span>
+              <span class="sf-kpi-value" id="kpi-riesgo-total">114</span>
+              <span class="sf-kpi-desc">Índice de participación &lt; 25%</span>
+            </div>
+            <div class="sf-kpi sf-kpi-amber">
+              <span class="sf-kpi-label">Tasa de alerta</span>
+              <span class="sf-kpi-value" id="kpi-riesgo-pct">23.8%</span>
+              <span class="sf-kpi-desc">Sobre 480 registros totales</span>
+            </div>
+            <div class="sf-kpi sf-kpi-blue">
+              <span class="sf-kpi-label">Asignatura más afectada</span>
+              <span class="sf-kpi-value">IT</span>
+              <span class="sf-kpi-desc">Promedio de participación: 31.86</span>
+            </div>
+          </div>
+
+          <!-- Cabecera del listado -->
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px;">
+            <div>
+              <h3 class="sf-h3">Listado de Alumnos en Riesgo</h3>
+              <p id="riesgo-fuente-info" class="sf-caption" style="margin-top:2px;">
+                Conectando con la API local o datos locales...
+              </p>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              <label for="filtro-riesgo" class="sr-only">Buscar por ID o asignatura</label>
+              <input
+                id="filtro-riesgo"
+                type="search"
+                placeholder="Buscar ID o asignatura..."
+                class="sf-input"
+                style="width:220px;"
+              >
+              <div style="display:flex;align-items:center;gap:6px;font-size:0.75rem;color:var(--sf-muted);">
+                <span id="vista-modo-label">Vista:</span>
+                <button type="button" id="btn-vista-cards" class="sf-btn sf-btn-primary sf-btn-sm" aria-pressed="true">Tarjetas</button>
+                <button type="button" id="btn-vista-tabla" class="sf-btn sf-btn-ghost sf-btn-sm" aria-pressed="false">Tabla</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Vista tarjetas (default) -->
+          <div id="vista-cards-container">
+            <div id="student-cards-grid" class="sf-student-grid"></div>
+          </div>
+
+          <!-- Vista tabla (oculta por defecto) -->
+          <div id="vista-tabla-container" hidden>
+            <div class="sf-table-wrap">
+              <table class="sf-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Alumno ID</th>
+                    <th scope="col">Grado</th>
+                    <th scope="col">Asignatura</th>
+                    <th scope="col">Índice %</th>
+                    <th scope="col">Recursos</th>
+                    <th scope="col">Faltas &gt;7</th>
+                    <th scope="col">Nota</th>
+                  </tr>
+                </thead>
+                <tbody id="tabla-riesgo-body"></tbody>
+              </table>
+            </div>
+          </div>
+
+        </section>
+
+        <!-- PESTAÑA 2: Asignaturas críticas -->
+        <section role="tabpanel" id="panel-temas" aria-labelledby="tab-temas" hidden style="padding:24px;">
+          <div style="margin-bottom:20px;">
+            <h3 class="sf-h3">Ranking de Asignaturas Críticas a Repasar</h3>
+            <p class="sf-body" style="margin-top:4px;">
+              Ordenadas de menor a mayor según nota promedio
+              (<code style="font-family:var(--sf-font-mono);font-size:0.8em;background:#ede9e3;padding:2px 6px;border-radius:4px;">L=1, M=2, H=3</code>)
+              e índice de participación.
+            </p>
+          </div>
+          <div class="sf-table-wrap">
+            <table class="sf-table">
+              <thead>
+                <tr>
+                  <th scope="col">#</th>
+                  <th scope="col">Asignatura</th>
+                  <th scope="col">Nota Promedio</th>
+                  <th scope="col">Participación</th>
+                  <th scope="col">Alumnos</th>
+                  <th scope="col">Prioridad</th>
+                </tr>
+              </thead>
+              <tbody id="tabla-temas-body"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- PESTAÑA 3: Validación estadística -->
+        <section role="tabpanel" id="panel-validacion" aria-labelledby="tab-validacion" hidden style="padding:24px;">
+          <div style="margin-bottom:20px;">
+            <h3 class="sf-h3">Validación Estadística del Índice de Participación</h3>
+            <p class="sf-body" style="margin-top:4px;">
+              Comparación del
+              <code style="font-family:var(--sf-font-mono);font-size:0.8em;background:#ede9e3;padding:2px 6px;border-radius:4px;">indice_participacion</code>
+              frente al rendimiento académico real
+              (<code style="font-family:var(--sf-font-mono);font-size:0.8em;background:#ede9e3;padding:2px 6px;border-radius:4px;">Class</code>).
+            </p>
+          </div>
+
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:24px;">
+            <div class="sf-kpi sf-kpi-red">
+              <span class="sf-kpi-label">Grupo Bajo (L · n=127)</span>
+              <span class="sf-kpi-value">20.41</span>
+              <span class="sf-kpi-desc">Mediana: 18.75 · Rango: 1.0 – 63.5</span>
+            </div>
+            <div class="sf-kpi sf-kpi-amber">
+              <span class="sf-kpi-label">Grupo Medio (M · n=211)</span>
+              <span class="sf-kpi-value">48.58</span>
+              <span class="sf-kpi-desc">Mediana: 47.50 · Rango: 4.5 – 89.5</span>
+            </div>
+            <div class="sf-kpi sf-kpi-green">
+              <span class="sf-kpi-label">Grupo Alto (H · n=142)</span>
+              <span class="sf-kpi-value">64.02</span>
+              <span class="sf-kpi-desc">Mediana: 64.50 · Rango: 18.5 – 92.0</span>
+            </div>
+            <div class="sf-kpi sf-kpi-blue">
+              <span class="sf-kpi-label">Separación ANOVA</span>
+              <span class="sf-kpi-value">F=242</span>
+              <span class="sf-kpi-desc">Eta² = 0.504 · Orden L &lt; M &lt; H: Sí</span>
+            </div>
+          </div>
+
+          <div class="sf-card" style="padding:16px;">
+            <figure style="max-width:720px;margin:0 auto;">
+              <img
+                src="/reports/grafico_validacion.png"
+                alt="Boxplot comparativo del índice de participación según nivel de rendimiento académico (Bajo, Medio y Alto)"
+                style="width:100%;height:auto;border-radius:var(--sf-radius);border:1px solid var(--sf-border);"
+              >
+              <figcaption class="sf-caption" style="text-align:center;margin-top:10px;">
+                Distribución del índice de participación por nivel de rendimiento real (300 DPI).
+              </figcaption>
+            </figure>
+          </div>
+        </section>
+
+        <!-- PESTAÑA 4: Simulador de Intervención Temprana (IA / RAG) -->
+        <section role="tabpanel" id="panel-simulador" aria-labelledby="tab-simulador" hidden style="padding:24px;">
+          <div style="display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:24px;">
+            <div>
+              <h3 class="sf-h3">Simulador de Intervención Temprana con IA (RAG)</h3>
+              <p class="sf-body" style="margin-top:4px;">
+                Ingresa los indicadores de participación y asistencia de un estudiante para clasificar su riesgo y generar un plan pedagógico personalizado.
+              </p>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;">
+              <button type="button" class="sf-btn sf-btn-ghost sf-btn-sm sim-preset" data-rh="8" data-vr="5" data-av="10" data-di="6" data-ab="Above-7">Caso Crítico</button>
+              <button type="button" class="sf-btn sf-btn-ghost sf-btn-sm sim-preset" data-rh="35" data-vr="30" data-av="40" data-di="28" data-ab="Under-7">Caso Preventivo</button>
+              <button type="button" class="sf-btn sf-btn-ghost sf-btn-sm sim-preset" data-rh="80" data-vr="85" data-av="75" data-di="70" data-ab="Under-7">Caso Óptimo</button>
+            </div>
+          </div>
+
+          <form id="simulador-form" class="sf-card" style="padding:24px;background:var(--sf-bg);margin-bottom:24px;">
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:20px;">
+              <div>
+                <label for="sim-raisedhands" class="sf-label" style="display:block;margin-bottom:6px;">
+                  Manos Levantadas (raisedhands)
+                </label>
+                <input id="sim-raisedhands" name="raisedhands" type="number" min="0" max="100" value="10" required class="sf-input">
+              </div>
+
+              <div>
+                <label for="sim-visited" class="sf-label" style="display:block;margin-bottom:6px;">
+                  Recursos Visitados (VisITedResources)
+                </label>
+                <input id="sim-visited" name="VisITedResources" type="number" min="0" max="100" value="5" required class="sf-input">
+              </div>
+
+              <div>
+                <label for="sim-announcements" class="sf-label" style="display:block;margin-bottom:6px;">
+                  Anuncios Vistos (AnnouncementsView)
+                </label>
+                <input id="sim-announcements" name="AnnouncementsView" type="number" min="0" max="100" value="8" required class="sf-input">
+              </div>
+
+              <div>
+                <label for="sim-discussion" class="sf-label" style="display:block;margin-bottom:6px;">
+                  Participación en Foros (Discussion)
+                </label>
+                <input id="sim-discussion" name="Discussion" type="number" min="0" max="100" value="12" required class="sf-input">
+              </div>
+
+              <div>
+                <label for="sim-absence" class="sf-label" style="display:block;margin-bottom:6px;">
+                  Días de Ausencia (StudentAbsenceDays)
+                </label>
+                <select id="sim-absence" name="StudentAbsenceDays" class="sf-input">
+                  <option value="Under-7">Menos de 7 días (Under-7)</option>
+                  <option value="Above-7" selected>Más de 7 días (Above-7)</option>
+                </select>
+              </div>
+            </div>
+
+            <div style="display:flex;align-items:center;justify-content:flex-end;gap:12px;">
+              <button type="submit" id="sim-submit-btn" class="sf-btn sf-btn-primary">
+                Generar Plan de Intervención
+              </button>
+            </div>
+          </form>
+
+          <!-- Resultado del Simulador -->
+          <div id="simulador-resultado" hidden aria-live="polite" class="sf-panel-gap">
+            <div id="simulador-estado-banner" class="sf-alert sf-alert-red" role="status">
+              <div style="display:flex;align-items:flex-start;gap:12px;flex:1;">
+                <div id="simulador-estado-icon" class="sf-alert__icon" aria-hidden="true">!</div>
+                <div>
+                  <p id="simulador-estado-label" class="sf-alert__label">Estado: CRÍTICO</p>
+                  <p id="simulador-estado-resumen" class="sf-alert__msg"></p>
+                </div>
+              </div>
+              <span id="simulador-motor-badge" class="sf-badge sf-badge-neutral">RAG Local</span>
+            </div>
+
+            <div class="sf-card" style="padding:24px;">
+              <h4 class="sf-h3" style="margin-bottom:12px;">Plan de Intervención Sugerido para el Docente</h4>
+              <ol id="simulador-plan-lista" style="padding-left:20px;display:flex;flex-direction:column;gap:10px;color:var(--sf-text-sm);font-size:0.9375rem;line-height:1.6;"></ol>
+              <pre id="simulador-plan-raw" style="margin-top:16px;padding:14px;border-radius:var(--sf-radius);background:var(--sf-bg);border:1px solid var(--sf-border);white-space:pre-wrap;font-size:0.8125rem;color:var(--sf-text-sm);"></pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- PESTAÑA 5: Agente pedagógico con Gemini (conversacional, Function Calling + RAG + Google Search) -->
+        <section role="tabpanel" id="panel-agente" aria-labelledby="tab-agente" hidden style="padding:24px;">
+          <div style="display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:16px;">
+            <div>
+              <h3 class="sf-h3">Agente Pedagógico con Gemini</h3>
+              <p class="sf-body" style="margin-top:4px;">
+                Conversa libremente: pregunta lo que necesites y haz preguntas de seguimiento. El agente razona, consulta los datos reales de la plataforma, busca en el curso y en internet, y construye la solución.
+              </p>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              <span id="agente-estado-badge" class="sf-badge sf-badge-neutral">Verificando Gemini...</span>
+              <button type="button" id="agente-nueva-btn" class="sf-btn sf-btn-ghost sf-btn-sm">Nueva conversación</button>
+            </div>
+          </div>
+
+          <div id="agente-chat" aria-live="polite" class="sf-card"
+               style="padding:16px;background:var(--sf-bg);height:460px;overflow-y:auto;display:flex;flex-direction:column;gap:12px;margin-bottom:12px;">
+            <p id="agente-vacio" class="sf-caption" style="margin:auto;text-align:center;max-width:420px;">
+              Escribe tu primera pregunta. Puedes preguntar sobre alumnos, asignaturas, estrategias, investigaciones o cualquier problema que quieras resolver.
+            </p>
+          </div>
+
+          <form id="agente-form" style="display:flex;gap:10px;align-items:flex-end;">
+            <label for="agente-pregunta" class="sr-only">Mensaje para el agente</label>
+            <textarea id="agente-pregunta" required maxlength="2000" rows="2" class="sf-input"
+                      style="flex:1;resize:vertical;min-height:48px;" placeholder="Escribe tu pregunta... (Enter para enviar, Shift+Enter para salto de línea)"></textarea>
+            <button type="submit" id="agente-submit-btn" class="sf-btn sf-btn-primary">Enviar</button>
+          </form>
+        </section>
+
+      </div>
+    </section>
+
+    <!-- ==================== PORTAL ESTUDIANTE ==================== -->
+    <section id="view-alumno" aria-labelledby="alumno-heading" hidden>
+      <div class="sf-section-gap">
+
+        <!-- Alerta personalizada -->
+        <div
+          role="status"
+          aria-live="polite"
+          id="student-alert-container"
+          class="sf-alert sf-alert-amber"
+        >
+          <div style="display:flex;align-items:flex-start;gap:12px;flex:1;">
+            <div class="sf-alert__icon" aria-hidden="true">⚠</div>
+            <div>
+              <p class="sf-alert__label">Alerta Personalizada de Seguimiento</p>
+              <p id="student-alert-message" class="sf-alert__msg">
+                Tienes <strong id="pending-count-text">2 lecturas pendientes</strong> y tu índice de participación
+                (<strong>26.25%</strong>) está por debajo del promedio del salón
+                (<strong>45.69%</strong>). ¡No te quedes atrás!
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            id="open-pending-reading-btn"
+            class="sf-btn sf-btn-primary"
+            style="flex-shrink:0;"
+          >
+            Abrir lectura pendiente
+          </button>
+        </div>
+
+        <!-- Grid perfil + roadmap -->
+        <div style="display:grid;grid-template-columns:1fr;gap:20px;">
+          <!-- Col izquierda — Perfil y gauge -->
+          <section
+            aria-labelledby="alumno-heading"
+            class="sf-card"
+            style="padding:28px;"
+            id="profile-card"
+          >
+            <!-- Cabecera perfil -->
+            <div style="display:flex;align-items:center;gap:16px;padding-bottom:20px;border-bottom:1px solid var(--sf-border);">
+              <div class="sf-profile-avatar" aria-hidden="true">A042</div>
+              <div>
+                <h2 id="alumno-heading" class="sf-h2">Estudiante A042</h2>
+                <p class="sf-body">Grado: <strong>G-07</strong> · MiddleSchool (Sección A)</p>
+                <p class="sf-caption" style="margin-top:2px;">Asignatura: IT · Nivel actual: Medio (M)</p>
+              </div>
+            </div>
+
+            <!-- Gauge rediseñado -->
+            <div class="sf-gauge-wrapper" style="margin-top:24px;">
+              <h3 class="sf-label" style="color:var(--sf-blue-700);margin-bottom:4px;">
+                Índice de Participación vs. Promedio del Salón
+              </h3>
+
+              <!-- SVG gauge con zonas de color y aguja -->
+              <svg
+                id="participation-gauge"
+                role="img"
+                aria-label="Velocímetro de participación: alumno 26.25%, promedio del salón 45.69%"
+                viewBox="0 0 260 160"
+                class="sf-gauge-svg"
+                style="width:100%;max-width:300px;"
+              >
+                <defs>
+                  <!-- Gradiente del arco relleno -->
+                  <linearGradient id="gaugeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%"   stop-color="#ef4444"/>
+                    <stop offset="40%"  stop-color="#f59e0b"/>
+                    <stop offset="75%"  stop-color="#22c55e"/>
+                    <stop offset="100%" stop-color="#10b981"/>
+                  </linearGradient>
+                  <!-- Filtro glow para el arco activo -->
+                  <filter id="gaugeGlow" x="-20%" y="-20%" width="140%" height="140%">
+                    <feGaussianBlur in="SourceGraphic" stdDeviation="3" result="blur"/>
+                    <feMerge>
+                      <feMergeNode in="blur"/>
+                      <feMergeNode in="SourceGraphic"/>
+                    </feMerge>
+                  </filter>
+                </defs>
+
+                <!-- Arco fondo (gris) -->
+                <path
+                  d="M 30 130 A 100 100 0 0 1 230 130"
+                  fill="none"
+                  stroke="#ede9e3"
+                  stroke-width="20"
+                  stroke-linecap="round"
+                />
+
+                <!-- Arco de progreso con gradiente -->
+                <path
+                  id="gauge-progress"
+                  class="gauge-arc"
+                  d="M 30 130 A 100 100 0 0 1 230 130"
+                  fill="none"
+                  stroke="url(#gaugeGrad)"
+                  stroke-width="20"
+                  stroke-linecap="round"
+                  stroke-dasharray="314.16"
+                  stroke-dashoffset="314.16"
+                  filter="url(#gaugeGlow)"
+                />
+
+                <!-- Marcador del promedio del salón -->
+                <line
+                  id="avg-marker"
+                  x1="130" y1="22"
+                  x2="130" y2="42"
+                  stroke="var(--sf-text)"
+                  stroke-width="3"
+                  stroke-linecap="round"
+                />
+                <text id="avg-marker-label" class="gauge-avg-label" x="130" y="18" text-anchor="middle">Salón 45.69%</text>
+
+                <!-- Valor central -->
+                <text
+                  id="gauge-value-text"
+                  x="130" y="110"
+                  text-anchor="middle"
+                  class="sf-gauge-center-value"
+                  font-weight="800"
+                  font-size="30"
+                >26.25%</text>
+                <text
+                  x="130" y="132"
+                  text-anchor="middle"
+                  class="sf-gauge-center-label"
+                  font-size="11"
+                >Tu índice actual</text>
+
+                <!-- Etiquetas de rango -->
+                <text x="20"  y="150" text-anchor="middle" font-size="9" fill="#9b9490" font-weight="600">0%</text>
+                <text x="130" y="20"  text-anchor="middle" font-size="9" fill="#9b9490" font-weight="600">50%</text>
+                <text x="240" y="150" text-anchor="middle" font-size="9" fill="#9b9490" font-weight="600">100%</text>
+              </svg>
+
+              <!-- Leyenda -->
+              <div class="sf-gauge-legend">
+                <span style="display:inline-flex;align-items:center;gap:6px;">
+                  <span class="sf-gauge-legend-dot" style="background:var(--sf-amber-500);"></span>
+                  Alumno: <strong id="label-alumno-pct">26.25%</strong>
+                </span>
+                <span style="display:inline-flex;align-items:center;gap:6px;">
+                  <span style="display:inline-block;width:14px;height:3px;background:var(--sf-text);border-radius:2px;"></span>
+                  Salón: <strong>45.69%</strong>
+                </span>
+              </div>
+
+              <!-- Simulador -->
+              <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--sf-border);width:100%;max-width:300px;">
+                <p class="sf-caption" style="margin-bottom:8px;font-weight:600;">Simular impacto de completar lecturas:</p>
+                <div style="display:flex;gap:8px;">
+                  <button type="button" id="btn-estado-actual" class="sf-btn sf-btn-secondary sf-btn-sm" style="flex:1;">
+                    Actual (26.25%)
+                  </button>
+                  <button type="button" id="btn-simular-avance" class="sf-btn sf-btn-ghost sf-btn-sm" style="flex:1;">
+                    +2 lecturas (48.50%)
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Col derecha — Roadmap horizontal -->
+          <section
+            aria-labelledby="roadmap-heading"
+            class="sf-card"
+            style="padding:28px;"
+          >
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:28px;">
+              <div>
+                <h2 id="roadmap-heading" class="sf-h2">Mis Lecturas y Tareas</h2>
+                <p class="sf-body" style="margin-top:4px;">Haz clic en una lectura para abrir el módulo interactivo.</p>
+              </div>
+              <span id="roadmap-progress-badge" class="sf-badge sf-badge-blue">2 de 4 completadas</span>
+            </div>
+
+            <!-- Línea de tiempo horizontal -->
+            <div class="sf-roadmap" role="list" aria-label="Pasos del roadmap de lecturas">
+
+              <!-- Paso 1 — Completado -->
+              <div class="sf-roadmap-step done" role="listitem">
+                <div class="sf-roadmap-node sf-roadmap-node--done" aria-label="Lectura 1 completada">✓</div>
+                <div class="sf-roadmap-content">
+                  <p class="sf-roadmap-content__title">Introducción a Sistemas de Información</p>
+                  <p class="sf-roadmap-content__sub">
+                    <span class="sf-badge sf-badge-green">✓ Completada</span>
+                  </p>
+                </div>
+              </div>
+
+              <!-- Paso 2 — Completado -->
+              <div class="sf-roadmap-step done" role="listitem">
+                <div class="sf-roadmap-node sf-roadmap-node--done" aria-label="Lectura 2 completada">✓</div>
+                <div class="sf-roadmap-content">
+                  <p class="sf-roadmap-content__title">Fundamentos de Redes y Conectividad</p>
+                  <p class="sf-roadmap-content__sub">
+                    <span class="sf-badge sf-badge-green">✓ Completada</span>
+                  </p>
+                </div>
+              </div>
+
+              <!-- Paso 3 — Activo / Pendiente -->
+              <div class="sf-roadmap-step" id="roadmap-item-3" role="listitem">
+                <div class="sf-roadmap-node sf-roadmap-node--active" id="roadmap-dot-3" aria-label="Lectura 3 pendiente">!</div>
+                <div class="sf-roadmap-content" id="roadmap-card-3">
+                  <p class="sf-roadmap-content__title">Aprendizaje activo y retención en entornos digitales</p>
+                  <p class="sf-roadmap-content__sub">
+                    <span id="roadmap-badge-3" class="sf-badge sf-badge-amber">⏳ Pendiente</span>
+                  </p>
+                  <button
+                    type="button"
+                    class="open-reading-trigger sf-roadmap-btn"
+                    aria-label="Abrir módulo de lectura 3"
+                  >
+                    Abrir lectura →
+                  </button>
+                </div>
+              </div>
+
+              <!-- Paso 4 — Bloqueado -->
+              <div class="sf-roadmap-step" role="listitem">
+                <div class="sf-roadmap-node sf-roadmap-node--pending" aria-label="Lectura 4 pendiente">4</div>
+                <div class="sf-roadmap-content">
+                  <p class="sf-roadmap-content__title">Seguridad de Datos y Buenas Prácticas</p>
+                  <p class="sf-roadmap-content__sub">
+                    <span class="sf-badge sf-badge-neutral">• Próximamente</span>
+                  </p>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- Barra de progreso general -->
+            <div style="margin-top:28px;padding-top:20px;border-top:1px solid var(--sf-border);">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+                <span class="sf-label">Progreso del módulo</span>
+                <span class="sf-label" id="progress-pct-label" style="color:var(--sf-blue-700);">50%</span>
+              </div>
+              <div class="sf-progress-bar__track">
+                <div class="sf-progress-bar__fill" id="module-progress-bar" style="width:50%;"></div>
+              </div>
+            </div>
+
+          </section>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== MODAL DE LECTURA ==================== -->
+  <dialog
+    id="reading-modal"
+    aria-labelledby="modal-reading-title"
+  >
+    <div class="sf-modal-header">
+      <div>
+        <p class="sf-label" style="color:var(--sf-blue-600);">Módulo 3 · Lectura Interactiva (IT)</p>
+        <h2 id="modal-reading-title" class="sf-h2" style="margin-top:4px;">
+          Aprendizaje activo y retención en entornos digitales
+        </h2>
+      </div>
+      <button
+        type="button"
+        id="close-reading-modal"
+        aria-label="Cerrar lectura"
+        class="sf-btn sf-btn-ghost"
+        style="width:40px;height:40px;padding:0;border-radius:var(--sf-radius);flex-shrink:0;"
+      >✕</button>
+    </div>
+
+    <div class="sf-modal-body">
+      <article style="font-size:0.9375rem;color:var(--sf-text-sm);line-height:1.72;margin-bottom:24px;">
+        <p style="margin-bottom:14px;">
+          La lectura pasiva de contenidos digitales suele generar una ilusión de competencia:
+          el estudiante reconoce los conceptos mientras avanza por la pantalla, pero tiene
+          dificultades para recordarlos o aplicarlos días después. Diversos estudios en
+          ciencias cognitivas demuestran que la recuperación activa de información fortalece
+          las conexiones de la memoria a largo plazo.
+        </p>
+        <p style="margin-bottom:14px;">
+          Por este motivo, las plataformas educativas modernas integran pausas de
+          autoevaluación inmediatamente después de los textos teóricos. Responder una
+          pregunta breve obliga al cerebro a sintetizar lo leído y detectar lagunas de
+          comprensión antes de continuar al siguiente tema.
+        </p>
+        <p>
+          Además, recibir retroalimentación inmediata cuando se comete un error permite
+          corregir conceptos equivocados en el momento oportuno, evitando que se consoliden
+          ideas erróneas durante el resto del curso.
+        </p>
+      </article>
+
+      <form id="modal-quiz-form" novalidate>
+        <fieldset style="border:1.5px solid var(--sf-border);border-radius:var(--sf-radius-lg);padding:18px 20px;margin-bottom:16px;">
+          <legend style="font-size:0.875rem;font-weight:700;color:var(--sf-text);padding:0 8px;">
+            Según el texto, ¿por qué se incluyen pausas de autoevaluación tras una lectura?
+          </legend>
+
+          <div style="margin-top:10px;display:flex;flex-direction:column;gap:4px;">
+            <label class="sf-quiz-option">
+              <input type="radio" name="modal_quiz" value="a" aria-invalid="false">
+              <span>Para aumentar el tiempo total que el alumno pasa conectado.</span>
+            </label>
+            <label class="sf-quiz-option">
+              <input type="radio" name="modal_quiz" value="b" aria-invalid="false">
+              <span>Para fomentar la recuperación activa y detectar lagunas de comprensión.</span>
+            </label>
+            <label class="sf-quiz-option">
+              <input type="radio" name="modal_quiz" value="c" aria-invalid="false">
+              <span>Para reemplazar por completo los exámenes finales del curso.</span>
+            </label>
+            <label class="sf-quiz-option">
+              <input type="radio" name="modal_quiz" value="d" aria-invalid="false">
+              <span>Para evitar que el estudiante tenga que leer el texto completo.</span>
+            </label>
+          </div>
+        </fieldset>
+
+        <div id="modal-quiz-feedback" aria-live="polite" role="status" style="min-height:20px;margin-bottom:4px;"></div>
+      </form>
+    </div>
+
+    <div class="sf-modal-footer">
+      <button type="button" id="modal-cancel-btn" class="sf-btn sf-btn-ghost">Cerrar</button>
+      <button type="button" id="modal-mark-read-btn" disabled class="sf-btn sf-btn-success">
+        ✓ Marcar como leído
+      </button>
+    </div>
+  </dialog>
+
+  <!-- ==================== JAVASCRIPT ==================== -->
+  <script src="config.js"></script>
+  <script>
+    const API_BASE = window.STACKFORGE_API_BASE || "http://127.0.0.1:8000";
+
+    // ==================== 1. SELECTOR DE ROL ====================
+    const roleDocenteBtn = document.getElementById("role-docente-btn");
+    const roleAlumnoBtn  = document.getElementById("role-alumno-btn");
+    const viewDocente    = document.getElementById("view-docente");
+    const viewAlumno     = document.getElementById("view-alumno");
+
+    function switchRole(role) {
+      const isDocente = role === "docente";
+      viewDocente.hidden = !isDocente;
+      viewAlumno.hidden  = isDocente;
+
+      roleDocenteBtn.setAttribute("aria-pressed", String(isDocente));
+      roleAlumnoBtn.setAttribute("aria-pressed",  String(!isDocente));
+
+      roleDocenteBtn.className = isDocente
+        ? "sf-role-btn"
+        : "sf-role-btn";
+      roleDocenteBtn.style.cssText = "";
+      roleAlumnoBtn.style.cssText  = "";
+
+      // Forzar estado visual del pill via aria-pressed (manejado por CSS)
+      document.title = isDocente
+        ? "Vista Docente | Plataforma Educativa STACKFORGE"
+        : "Portal Estudiante (A042) | Plataforma Educativa STACKFORGE";
+
+      if (!isDocente) {
+        requestAnimationFrame(() => updateGauge(currentStudentPct));
+      }
+    }
+
+    roleDocenteBtn.addEventListener("click", () => switchRole("docente"));
+    roleAlumnoBtn.addEventListener("click",  () => switchRole("alumno"));
+
+    // ==================== 2. PESTAÑAS ====================
+    const tabs   = Array.from(document.querySelectorAll('[role="tab"]'));
+    const panels = Array.from(document.querySelectorAll('[role="tabpanel"]'));
+
+    function activateTab(targetTab) {
+      tabs.forEach((tab, i) => {
+        const sel = tab === targetTab;
+        tab.setAttribute("aria-selected", String(sel));
+        tab.tabIndex = sel ? 0 : -1;
+        panels[i].hidden = !sel;
+      });
+    }
+
+    tabs.forEach((tab, idx) => {
+      tab.addEventListener("click", () => activateTab(tab));
+      tab.addEventListener("keydown", (e) => {
+        let next = null;
+        if (e.key === "ArrowRight") next = (idx + 1) % tabs.length;
+        if (e.key === "ArrowLeft")  next = (idx - 1 + tabs.length) % tabs.length;
+        if (e.key === "Home")  next = 0;
+        if (e.key === "End")   next = tabs.length - 1;
+        if (next !== null) { e.preventDefault(); tabs[next].focus(); activateTab(tabs[next]); }
+      });
+    });
+
+    // ==================== 3. TOGGLE VISTA (Cards ↔ Tabla) ====================
+    const btnVCards = document.getElementById("btn-vista-cards");
+    const btnVTabla = document.getElementById("btn-vista-tabla");
+    const contCards = document.getElementById("vista-cards-container");
+    const contTabla = document.getElementById("vista-tabla-container");
+
+    btnVCards.addEventListener("click", () => {
+      contCards.hidden = false; contTabla.hidden = true;
+      btnVCards.className = "sf-btn sf-btn-primary sf-btn-sm";
+      btnVTabla.className  = "sf-btn sf-btn-ghost sf-btn-sm";
+      btnVCards.setAttribute("aria-pressed","true");
+      btnVTabla.setAttribute("aria-pressed","false");
+    });
+    btnVTabla.addEventListener("click", () => {
+      contCards.hidden = true; contTabla.hidden = false;
+      btnVCards.className = "sf-btn sf-btn-ghost sf-btn-sm";
+      btnVTabla.className  = "sf-btn sf-btn-primary sf-btn-sm";
+      btnVCards.setAttribute("aria-pressed","false");
+      btnVTabla.setAttribute("aria-pressed","true");
+      renderTablaRiesgo(alumnosRiesgo);
+    });
+
+    // ==================== 4. DATOS DOCENTE ====================
+    const fallbackRiesgo = [
+      { alumno_id:"A001", GradeID:"G-04", Topic:"IT",   VisITedResources:16, indice_participacion:13.25, faltas_mas_7:"No",  Class:"M" },
+      { alumno_id:"A002", GradeID:"G-04", Topic:"IT",   VisITedResources:20, indice_participacion:17.0,  faltas_mas_7:"No",  Class:"M" },
+      { alumno_id:"A003", GradeID:"G-04", Topic:"IT",   VisITedResources:7,  indice_participacion:11.75, faltas_mas_7:"Sí",  Class:"L" },
+      { alumno_id:"A004", GradeID:"G-04", Topic:"IT",   VisITedResources:25, indice_participacion:23.75, faltas_mas_7:"Sí",  Class:"L" },
+      { alumno_id:"A007", GradeID:"G-07", Topic:"Math", VisITedResources:12, indice_participacion:16.0,  faltas_mas_7:"Sí",  Class:"L" },
+      { alumno_id:"A008", GradeID:"G-07", Topic:"Math", VisITedResources:10, indice_participacion:24.25, faltas_mas_7:"No",  Class:"M" },
+      { alumno_id:"A009", GradeID:"G-07", Topic:"Math", VisITedResources:21, indice_participacion:24.75, faltas_mas_7:"No",  Class:"M" },
+      { alumno_id:"A012", GradeID:"G-07", Topic:"Math", VisITedResources:6,  indice_participacion:14.0,  faltas_mas_7:"No",  Class:"M" },
+      { alumno_id:"A013", GradeID:"G-04", Topic:"IT",   VisITedResources:1,  indice_participacion:4.25,  faltas_mas_7:"Sí",  Class:"L" },
+      { alumno_id:"A014", GradeID:"G-08", Topic:"Math", VisITedResources:14, indice_participacion:16.25, faltas_mas_7:"Sí",  Class:"L" },
+    ];
+
+    let alumnosRiesgo = [...fallbackRiesgo];
+    const filtroRiesgo = document.getElementById("filtro-riesgo");
+
+    // — Tarjetas de alumno —
+    function renderStudentCards(lista) {
+      const grid = document.getElementById("student-cards-grid");
+      grid.innerHTML = "";
+      if (!lista.length) {
+        grid.innerHTML = '<p class="sf-body" style="padding:20px;text-align:center;">No se encontraron alumnos con ese criterio.</p>';
+        return;
+      }
+      lista.forEach((a, i) => {
+        const pct    = Number(a.indice_participacion);
+        const isLow  = pct < 15;
+        const isMid  = pct >= 15 && pct < 20;
+        const avatarCls = isLow ? " sf-student-card__avatar--red" : (isMid ? " sf-student-card__avatar--amber" : "");
+        const fillCls   = isLow ? "sf-progress-fill--red"  : (isMid ? "sf-progress-fill--amber" : "sf-progress-fill--blue");
+        const noteClr   = a.Class === "L" ? "sf-badge-red" : (a.Class === "M" ? "sf-badge-amber" : "sf-badge-green");
+        const faltaClr  = a.faltas_mas_7 === "Sí" ? "sf-badge-red" : "sf-badge-neutral";
+        const delay     = `${0.04 + i * 0.04}s`;
+
+        const card = document.createElement("div");
+        card.className = "sf-student-card";
+        card.style.animationDelay = delay;
+        card.innerHTML = `
+          <div class="sf-student-card__header">
+            <div class="sf-student-card__avatar${avatarCls}" aria-hidden="true">${a.alumno_id}</div>
+            <div>
+              <p class="sf-student-card__id">${a.alumno_id}</p>
+              <p class="sf-student-card__meta">${a.GradeID} · ${a.Topic}</p>
+            </div>
+          </div>
+          <div>
+            <div class="sf-student-card__progress-label">
+              <span>Índice de participación</span>
+              <strong>${pct.toFixed(2)}%</strong>
+            </div>
+            <div class="sf-progress-track">
+              <div class="${['sf-progress-fill', fillCls].join(' ')}" style="width:${Math.min(pct,100)}%;"></div>
+            </div>
+          </div>
+          <div class="sf-student-card__footer">
+            <span class="sf-badge ${noteClr}">Nota: ${a.Class}</span>
+            <span class="sf-badge ${faltaClr}">Faltas ${a.faltas_mas_7 === "Sí" ? "⚠ Sí" : "No"}</span>
+            <span class="sf-caption">${a.VisITedResources} recursos</span>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    // — Tabla de riesgo (modo alternativo) —
+    function renderTablaRiesgo(lista) {
+      const tbody = document.getElementById("tabla-riesgo-body");
+      tbody.innerHTML = "";
+      if (!lista.length) {
+        tbody.innerHTML = '<tr><td colspan="7" style="padding:24px;text-align:center;color:var(--sf-muted);">Sin resultados.</td></tr>';
+        return;
+      }
+      lista.forEach(a => {
+        const tr = document.createElement("tr");
+        const fBadge = a.faltas_mas_7 === "Sí"
+          ? '<span class="sf-badge sf-badge-red">Sí</span>'
+          : '<span class="sf-badge sf-badge-neutral">No</span>';
+        const clr = a.Class === "L" ? "sf-badge-red" : (a.Class === "M" ? "sf-badge-amber" : "sf-badge-green");
+        tr.innerHTML = `
+          <td style="padding:11px 16px;font-weight:700;color:var(--sf-text);">${a.alumno_id}</td>
+          <td style="padding:11px 16px;">${a.GradeID}</td>
+          <td style="padding:11px 16px;">${a.Topic}</td>
+          <td style="padding:11px 16px;font-weight:700;color:var(--sf-red-700);">${Number(a.indice_participacion).toFixed(2)}%</td>
+          <td style="padding:11px 16px;">${a.VisITedResources}</td>
+          <td style="padding:11px 16px;">${fBadge}</td>
+          <td style="padding:11px 16px;"><span class="sf-badge ${clr}">${a.Class}</span></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    filtroRiesgo.addEventListener("input", e => {
+      const q = e.target.value.trim().toLowerCase();
+      const filtrados = alumnosRiesgo.filter(
+        a => a.alumno_id.toLowerCase().includes(q) || a.Topic.toLowerCase().includes(q)
+      );
+      renderStudentCards(filtrados);
+      if (!contTabla.hidden) renderTablaRiesgo(filtrados);
+    });
+
+    fetch(`${API_BASE}/alumnos/riesgo`)
+      .then(r => r.ok ? r.json() : Promise.reject())
+      .then(data => {
+        alumnosRiesgo = data.alumnos || fallbackRiesgo;
+        document.getElementById("kpi-riesgo-total").textContent = String(alumnosRiesgo.length);
+        document.getElementById("kpi-riesgo-pct").textContent   = `${((alumnosRiesgo.length/480)*100).toFixed(1)}%`;
+        document.getElementById("riesgo-fuente-info").textContent =
+          `${alumnosRiesgo.length} alumnos en riesgo desde GET /alumnos/riesgo.`;
+        renderStudentCards(alumnosRiesgo);
+      })
+      .catch(() => {
+        document.getElementById("riesgo-fuente-info").textContent =
+          "Muestra local (inicia python run.py para cargar desde FastAPI).";
+        renderStudentCards(alumnosRiesgo);
+      });
+
+    // — Asignaturas críticas —
+    const fallbackTemas = [
+      { Topic:"IT",        nota_promedio:1.76, indice_participacion_promedio:31.86, total_alumnos:95 },
+      { Topic:"Spanish",   nota_promedio:1.88, indice_participacion_promedio:40.72, total_alumnos:25 },
+      { Topic:"Math",      nota_promedio:1.95, indice_participacion_promedio:35.76, total_alumnos:21 },
+      { Topic:"Arabic",    nota_promedio:2.03, indice_participacion_promedio:45.14, total_alumnos:59 },
+      { Topic:"History",   nota_promedio:2.05, indice_participacion_promedio:62.67, total_alumnos:19 },
+      { Topic:"French",    nota_promedio:2.06, indice_participacion_promedio:40.62, total_alumnos:65 },
+      { Topic:"Chemistry", nota_promedio:2.08, indice_participacion_promedio:51.89, total_alumnos:24 },
+      { Topic:"Quran",     nota_promedio:2.09, indice_participacion_promedio:51.92, total_alumnos:22 },
+      { Topic:"Science",   nota_promedio:2.12, indice_participacion_promedio:54.28, total_alumnos:51 },
+      { Topic:"English",   nota_promedio:2.16, indice_participacion_promedio:45.58, total_alumnos:45 },
+      { Topic:"Geology",   nota_promedio:2.25, indice_participacion_promedio:67.40, total_alumnos:24 },
+      { Topic:"Biology",   nota_promedio:2.40, indice_participacion_promedio:60.62, total_alumnos:30 },
+    ];
+
+    function renderTablaTemas(temas) {
+      const tbody = document.getElementById("tabla-temas-body");
+      tbody.innerHTML = "";
+      temas.forEach((t, idx) => {
+        const tr = document.createElement("tr");
+        let pBadge = '<span class="sf-badge sf-badge-green">Estable</span>';
+        if (t.nota_promedio < 2.0) pBadge = '<span class="sf-badge sf-badge-red">Crítica</span>';
+        else if (t.nota_promedio < 2.1) pBadge = '<span class="sf-badge sf-badge-amber">Atención</span>';
+        const fillW = Math.min(t.indice_participacion_promedio, 100);
+        tr.innerHTML = `
+          <td style="padding:11px 16px;color:var(--sf-muted);font-weight:600;">${idx + 1}</td>
+          <td style="padding:11px 16px;font-weight:700;color:var(--sf-text);">${t.Topic}</td>
+          <td style="padding:11px 16px;font-weight:600;">${Number(t.nota_promedio).toFixed(2)} / 3.00</td>
+          <td style="padding:11px 16px;">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <div class="sf-progress-bar__track" style="width:80px;">
+                <div class="sf-progress-bar__fill" style="width:${fillW}%;"></div>
+              </div>
+              <span style="font-weight:600;">${Number(t.indice_participacion_promedio).toFixed(1)}</span>
+            </div>
+          </td>
+          <td style="padding:11px 16px;">${t.total_alumnos}</td>
+          <td style="padding:11px 16px;">${pBadge}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    fetch(`${API_BASE}/reporte/temas`)
+      .then(r => r.ok ? r.json() : Promise.reject())
+      .then(data => renderTablaTemas(data.temas || fallbackTemas))
+      .catch(() => renderTablaTemas(fallbackTemas));
+
+    // ==================== 5. GAUGE DINÁMICO ====================
+    // Gauge con semicírculo de 180° → pathLength = π * r = π * 100 ≈ 314.16
+    const ARC_LENGTH   = 314.16;
+    const SALON_AVG    = 45.69;
+    let currentStudentPct = 26.25;
+
+    const gaugeProgress   = document.getElementById("gauge-progress");
+    const gaugeValueText  = document.getElementById("gauge-value-text");
+    const labelAlumnoPct  = document.getElementById("label-alumno-pct");
+    const avgMarkerEl     = document.getElementById("avg-marker");
+    const avgMarkerLabel  = document.getElementById("avg-marker-label");
+    const gaugeSvg        = document.getElementById("participation-gauge");
+
+    function posAvgMarker(pct) {
+      // El arco va de 180° (izquierda) a 0° (derecha), centro en (130, 130), r=100
+      const angleRad = Math.PI * (1 - pct / 100);
+      const r1 = 88, r2 = 110;
+      const cx = 130, cy = 130;
+      avgMarkerEl.setAttribute("x1", (cx + r1 * Math.cos(angleRad)).toFixed(1));
+      avgMarkerEl.setAttribute("y1", (cy - r1 * Math.sin(angleRad)).toFixed(1));
+      avgMarkerEl.setAttribute("x2", (cx + r2 * Math.cos(angleRad)).toFixed(1));
+      avgMarkerEl.setAttribute("y2", (cy - r2 * Math.sin(angleRad)).toFixed(1));
+      // Etiqueta
+      const lx = cx + 72 * Math.cos(angleRad);
+      const ly = cy - 72 * Math.sin(angleRad);
+      avgMarkerLabel.setAttribute("x", lx.toFixed(1));
+      avgMarkerLabel.setAttribute("y", (ly - 6).toFixed(1));
+    }
+
+    function updateGauge(pct) {
+      currentStudentPct = pct;
+      const c = Math.max(0, Math.min(100, pct));
+      gaugeProgress.style.strokeDashoffset = (ARC_LENGTH * (1 - c / 100)).toFixed(2);
+      gaugeValueText.textContent = `${c.toFixed(2)}%`;
+      labelAlumnoPct.textContent = `${c.toFixed(2)}%`;
+      gaugeSvg.setAttribute(
+        "aria-label",
+        `Velocímetro: alumno ${c.toFixed(2)}%, promedio del salón ${SALON_AVG}%`
+      );
+    }
+
+    document.getElementById("btn-estado-actual").addEventListener("click", () => updateGauge(26.25));
+    document.getElementById("btn-simular-avance").addEventListener("click", () => updateGauge(48.50));
+    posAvgMarker(SALON_AVG);
+
+    // ==================== 6. MODAL DE LECTURA + API ====================
+    const readingModal    = document.getElementById("reading-modal");
+    const closeModalBtn   = document.getElementById("close-reading-modal");
+    const cancelModalBtn  = document.getElementById("modal-cancel-btn");
+    const modalQuizForm   = document.getElementById("modal-quiz-form");
+    const modalFeedback   = document.getElementById("modal-quiz-feedback");
+    const modalMarkReadBtn = document.getElementById("modal-mark-read-btn");
+    const radioInputs     = modalQuizForm.querySelectorAll('input[name="modal_quiz"]');
+
+    function openReadingModal() {
+      // Reset del formulario
+      modalQuizForm.reset();
+      modalFeedback.innerHTML = "";
+      modalFeedback.className = "";
+      modalMarkReadBtn.disabled = true;
+      modalMarkReadBtn.textContent = "✓ Marcar como leído";
+      readingModal.showModal();
+    }
+
+    document.getElementById("open-pending-reading-btn").addEventListener("click", openReadingModal);
+    document.querySelectorAll(".open-reading-trigger").forEach(btn => {
+      btn.addEventListener("click", openReadingModal);
+    });
+
+    closeModalBtn.addEventListener("click",  () => readingModal.close());
+    cancelModalBtn.addEventListener("click", () => readingModal.close());
+    readingModal.addEventListener("click", e => {
+      if (e.target === readingModal) readingModal.close();
+    });
+
+    modalQuizForm.addEventListener("change", async (event) => {
+      const sel = event.target;
+      if (!sel.matches('input[name="modal_quiz"]')) return;
+
+      let habilitar = false;
+      let mensaje;
+
+      try {
+        const res = await fetch(`${API_BASE}/lectura/registrar_intento`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ alumno_id: "A042", tema: "IT", respuesta: sel.value })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok) {
+          habilitar = Boolean(data.habilitar_marcar_leido);
+          mensaje   = `${habilitar ? "✓" : "✕"} Intento #${data.numero_intento}: ${data.mensaje}`;
+        } else {
+          mensaje = `⚠ No se pudo registrar el intento (HTTP ${res.status}): ${data.detail || "error del servidor"}`;
+        }
+      } catch {
+        mensaje = "⚠ No hay conexión con el backend. Inicia el sistema con: python run.py";
+      }
+
+      radioInputs.forEach(inp => inp.setAttribute("aria-invalid", habilitar ? "false" : "true"));
+      modalMarkReadBtn.disabled = !habilitar;
+
+      modalFeedback.className = "";
+      modalFeedback.innerHTML = "";
+      const fbEl = document.createElement("div");
+      fbEl.className = habilitar ? "sf-feedback-success" : "sf-feedback-error";
+      fbEl.textContent = mensaje;
+      modalFeedback.appendChild(fbEl);
+    });
+
+    modalMarkReadBtn.addEventListener("click", async () => {
+      if (modalMarkReadBtn.disabled) return;
+      modalMarkReadBtn.disabled = true;
+      try {
+        const res = await fetch(`${API_BASE}/lectura/marcar_leido`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ alumno_id: "A042", tema: "IT" })
+        });
+        if (!res.ok) {
+          const data = await res.json().catch(() => ({}));
+          throw new Error(data.detail || `HTTP ${res.status}`);
+        }
+      } catch (err) {
+        modalFeedback.innerHTML = "";
+        const fbEl = document.createElement("div");
+        fbEl.className = "sf-feedback-error";
+        fbEl.textContent = `⚠ No se pudo guardar la lectura: ${err.message}`;
+        modalFeedback.appendChild(fbEl);
+        modalMarkReadBtn.disabled = false;
+        return;
+      }
+      modalMarkReadBtn.textContent = "✓ ¡Leído!";
+
+      // Actualizar roadmap
+      document.getElementById("roadmap-dot-3").className = "sf-roadmap-node sf-roadmap-node--done";
+      document.getElementById("roadmap-dot-3").textContent = "✓";
+      document.getElementById("roadmap-item-3").classList.add("done");
+      document.getElementById("roadmap-badge-3").className = "sf-badge sf-badge-green";
+      document.getElementById("roadmap-badge-3").textContent = "✓ Completada";
+      document.querySelector(".open-reading-trigger")?.remove();
+      document.getElementById("roadmap-progress-badge").textContent = "3 de 4 completadas";
+      document.getElementById("progress-pct-label").textContent = "75%";
+      document.getElementById("module-progress-bar").style.width = "75%";
+
+      // Actualizar alerta
+      const alertCont = document.getElementById("student-alert-container");
+      alertCont.className = "sf-alert sf-alert-green";
+      alertCont.querySelector(".sf-alert__icon").textContent = "✓";
+      alertCont.querySelector(".sf-alert__label").textContent = "¡Progreso registrado!";
+      document.getElementById("student-alert-message").innerHTML =
+        'Lectura marcada como leída. Te queda <strong>1 lectura pendiente</strong>. ¡Sigue así!';
+
+      updateGauge(37.50);
+      readingModal.close();
+    });
+
+    // ==================== 7. SIMULADOR DE INTERVENCIÓN (RAG) ====================
+    const simuladorForm = document.getElementById("simulador-form");
+    const simSubmitBtn = document.getElementById("sim-submit-btn");
+    const simResultado = document.getElementById("simulador-resultado");
+    const simBanner = document.getElementById("simulador-estado-banner");
+    const simIcon = document.getElementById("simulador-estado-icon");
+    const simLabel = document.getElementById("simulador-estado-label");
+    const simResumen = document.getElementById("simulador-estado-resumen");
+    const simMotorBadge = document.getElementById("simulador-motor-badge");
+    const simPlanLista = document.getElementById("simulador-plan-lista");
+    const simPlanRaw = document.getElementById("simulador-plan-raw");
+
+    document.querySelectorAll(".sim-preset").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.getElementById("sim-raisedhands").value = btn.dataset.rh;
+        document.getElementById("sim-visited").value = btn.dataset.vr;
+        document.getElementById("sim-announcements").value = btn.dataset.av;
+        document.getElementById("sim-discussion").value = btn.dataset.di;
+        document.getElementById("sim-absence").value = btn.dataset.ab;
+      });
+    });
+
+    function aplicarEstiloEstado(estado) {
+      const norm = (estado || "").toUpperCase();
+      simLabel.textContent = `Estado: ${norm}`;
+      if (norm === "CRÍTICO") {
+        simBanner.className = "sf-alert sf-alert-red";
+        simIcon.textContent = "!";
+      } else if (norm === "PREVENTIVO") {
+        simBanner.className = "sf-alert sf-alert-amber";
+        simIcon.textContent = "⚠";
+      } else if (norm === "ÓPTIMO") {
+        simBanner.className = "sf-alert sf-alert-green";
+        simIcon.textContent = "✓";
+      } else {
+        simBanner.className = "sf-alert sf-alert-green";
+        simIcon.textContent = "ℹ";
+      }
+    }
+
+    function renderPlanPasos(textoPlan) {
+      simPlanLista.innerHTML = "";
+      const lineas = (textoPlan || "")
+        .split(/\r?\n/)
+        .map((l) => l.trim())
+        .filter((l) => l.startsWith("•") || l.startsWith("-") || /^\d+\./.test(l));
+
+      const pasos = lineas.length ? lineas : [textoPlan];
+      pasos.forEach((paso) => {
+        const li = document.createElement("li");
+        li.textContent = paso.replace(/^[•\-]\s*/, "");
+        simPlanLista.appendChild(li);
+      });
+      simPlanRaw.textContent = textoPlan || "";
+    }
+
+    simuladorForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const payload = {
+        raisedhands: Number(document.getElementById("sim-raisedhands").value),
+        VisITedResources: Number(document.getElementById("sim-visited").value),
+        AnnouncementsView: Number(document.getElementById("sim-announcements").value),
+        Discussion: Number(document.getElementById("sim-discussion").value),
+        StudentAbsenceDays: document.getElementById("sim-absence").value,
+      };
+
+      simSubmitBtn.disabled = true;
+      simSubmitBtn.textContent = "Generando plan...";
+
+      try {
+        const res = await fetch(`${API_BASE}/simulador/generar_plan`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+
+        aplicarEstiloEstado(data.estado);
+        simResumen.textContent =
+          `Índice de participación calculado: ${Number(data.indice_participacion).toFixed(2)}% · Ausencias: ${payload.StudentAbsenceDays}`;
+        simMotorBadge.textContent = data.motor || "RAG";
+        simMotorBadge.className = `sf-badge ${String(data.motor || "").startsWith("Gemini") ? "sf-badge-blue" : "sf-badge-amber"}`;
+        if (data.aviso) simResumen.textContent += ` · Aviso: ${data.aviso}`;
+        renderPlanPasos(data.plan_intervencion);
+        simResultado.hidden = false;
+      } catch (err) {
+        aplicarEstiloEstado("");
+        simBanner.className = "sf-alert sf-alert-red";
+        simIcon.textContent = "!";
+        simLabel.textContent = "Backend no disponible";
+        simResumen.textContent = `No se pudo generar el plan (${err.message}). Inicia el sistema con: python run.py`;
+        simMotorBadge.textContent = "Sin conexión";
+        simMotorBadge.className = "sf-badge sf-badge-red";
+        renderPlanPasos("");
+        simResultado.hidden = false;
+      } finally {
+        simSubmitBtn.disabled = false;
+        simSubmitBtn.textContent = "Generar Plan de Intervención";
+      }
+    });
+
+    // ==================== 8. AGENTE PEDAGÓGICO CONVERSACIONAL (Gemini + Function Calling) ====================
+    const agenteForm      = document.getElementById("agente-form");
+    const agenteInput     = document.getElementById("agente-pregunta");
+    const agenteSubmitBtn = document.getElementById("agente-submit-btn");
+    const agenteChat      = document.getElementById("agente-chat");
+    const agenteVacio     = document.getElementById("agente-vacio");
+    const agenteEstado    = document.getElementById("agente-estado-badge");
+    let historialAgente   = [];   // [{rol: "usuario"|"agente", texto}]
+
+    fetch(`${API_BASE}/salud`)
+      .then(r => r.json())
+      .then(d => {
+        agenteEstado.textContent = d.gemini_configurado ? `● Gemini conectado (${d.modelo})` : "● Falta GEMINI_API_KEY en .env";
+        agenteEstado.className = `sf-badge ${d.gemini_configurado ? "sf-badge-green" : "sf-badge-red"}`;
+      })
+      .catch(() => {
+        agenteEstado.textContent = "● Backend sin conexión";
+        agenteEstado.className = "sf-badge sf-badge-red";
+      });
+
+    // Convierte texto a nodos seguros: negritas **x**, títulos ## y enlaces http(s)
+    function renderTextoSeguro(contenedor, texto) {
+      texto.split(/\r?\n/).forEach((linea, i) => {
+        if (i > 0) contenedor.appendChild(document.createElement("br"));
+        let base = contenedor;
+        const titulo = linea.match(/^#{1,4}\s+(.*)$/);
+        if (titulo) { base = document.createElement("strong"); contenedor.appendChild(base); linea = titulo[1]; }
+        const crearEnlace = (url, texto) => {
+          const a = document.createElement("a"); a.href = url; a.textContent = texto;
+          a.target = "_blank"; a.rel = "noopener noreferrer"; a.style.wordBreak = "break-word";
+          a.style.color = "var(--sf-blue-600)"; a.style.textDecoration = "underline";
+          base.appendChild(a);
+        };
+        linea.split(/(\[[^\]]+\]\(https?:\/\/[^)\s]+\)|\*\*[^*]+\*\*|https?:\/\/[^\s)\]]+)/g).forEach(trozo => {
+          if (!trozo) return;
+          const md = trozo.match(/^\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)$/);
+          if (md) {
+            crearEnlace(md[2], md[1]);
+          } else if (/^\*\*[^*]+\*\*$/.test(trozo)) {
+            const b = document.createElement("strong"); b.textContent = trozo.slice(2, -2); base.appendChild(b);
+          } else if (/^https?:\/\//.test(trozo)) {
+            crearEnlace(trozo, "fuente ↗");
+          } else {
+            base.appendChild(document.createTextNode(trozo));
+          }
+        });
+      });
+    }
+
+    function agregarMensaje(rol, texto, extra = {}) {
+      agenteVacio.hidden = true;
+      const burbuja = document.createElement("div");
+      const esUsuario = rol === "usuario";
+      burbuja.style.cssText = `max-width:85%;padding:12px 14px;border-radius:12px;font-size:0.9375rem;line-height:1.6;
+        ${esUsuario ? "align-self:flex-end;background:var(--sf-blue-600);color:#fff;"
+                    : "align-self:flex-start;background:#fff;border:1px solid var(--sf-border);color:var(--sf-text-sm);"}`;
+      if (extra.error) { burbuja.style.borderColor = "var(--sf-red-500, #ef4444)"; }
+
+      if (extra.herramientas && extra.herramientas.length) {
+        const chips = document.createElement("div");
+        chips.style.cssText = "display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;";
+        extra.herramientas.forEach(t => {
+          const chip = document.createElement("span");
+          chip.className = `sf-badge ${t.ok ? "sf-badge-green" : "sf-badge-red"}`;
+          const args = Object.entries(t.argumentos || {}).map(([k, v]) => `${k}=${v}`).join(", ");
+          chip.textContent = `🔧 ${t.herramienta}(${args})`;
+          chips.appendChild(chip);
+        });
+        burbuja.appendChild(chips);
+      }
+      const cuerpo = document.createElement("div");
+      if (esUsuario) { cuerpo.style.whiteSpace = "pre-wrap"; cuerpo.textContent = texto; }
+      else renderTextoSeguro(cuerpo, texto);
+      burbuja.appendChild(cuerpo);
+
+      agenteChat.appendChild(burbuja);
+      agenteChat.scrollTop = agenteChat.scrollHeight;
+      return burbuja;
+    }
+
+    document.getElementById("agente-nueva-btn").addEventListener("click", () => {
+      historialAgente = [];
+      agenteChat.querySelectorAll("div").forEach(n => n.remove());
+      agenteVacio.hidden = false;
+      agenteInput.focus();
+    });
+
+    agenteInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); agenteForm.requestSubmit(); }
+    });
+
+    agenteForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const pregunta = agenteInput.value.trim();
+      if (!pregunta || agenteSubmitBtn.disabled) return;
+
+      agregarMensaje("usuario", pregunta);
+      agenteInput.value = "";
+      agenteSubmitBtn.disabled = true;
+      agenteSubmitBtn.textContent = "Pensando...";
+      const pensando = agregarMensaje("agente", "Analizando tu pregunta, consultando datos y buscando la mejor solución...");
+
+      try {
+        const res = await fetch(`${API_BASE}/agente/consultar`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ pregunta, historial: historialAgente })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(typeof data.detail === "string" ? data.detail : `HTTP ${res.status}`);
+
+        pensando.remove();
+        agregarMensaje("agente", data.respuesta, { herramientas: data.herramientas_usadas });
+        historialAgente.push({ rol: "usuario", texto: pregunta }, { rol: "agente", texto: data.respuesta });
+        historialAgente = historialAgente.slice(-40);
+      } catch (err) {
+        pensando.remove();
+        agregarMensaje("agente",
+          `⚠ ${err.message === "Failed to fetch" ? "No hay conexión con el backend. Ejecuta: python run.py" : err.message}`,
+          { error: true });
+      } finally {
+        agenteSubmitBtn.disabled = false;
+        agenteSubmitBtn.textContent = "Enviar";
+        agenteInput.focus();
+      }
+    });
+  </script>
+</body>
+</html>
